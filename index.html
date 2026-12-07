@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.7</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.8</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -2188,7 +2188,7 @@ async function profileOrg(host) {
   const svc = serviceLen(o.hire_date);
   const stepPeople = s => s.resolver === 'HR_ROLE' ? (s.approvers.length ? `ผู้มีสิทธิ์ HR ทุกคน <span class="tiny muted">(${s.approvers.map(x => esc(x.is_system ? 'admin' : x.name)).join(', ')})</span>` : pend('ยังไม่มีผู้มีสิทธิ์ HR'))
     : s.approvers.length ? s.approvers.map(P).join('') : pend(s.resolver === 'SUPERVISOR' ? 'ยังไม่ได้กำหนดหัวหน้างาน' : 'ยังไม่ได้ตั้งค่า (OI-09)');
-  const roleOf = s => s.resolver === 'SUPERVISOR' ? 'หัวหน้างานโดยตรง' : s.resolver === 'HR_ROLE' ? 'ฝ่ายบุคคล (HR)' : 'ผู้มีอำนาจอนุมัติ';
+  const roleOf = s => s.resolver === 'SUPERVISOR' ? 'หัวหน้างานโดยตรง' : s.resolver === 'HR_ROLE' ? 'ฝ่ายบุคคล (HR)' : s.resolver === 'SUPERVISOR_OR_HR' ? 'หัวหน้างาน หรือ HR' : 'ผู้มีอำนาจอนุมัติ';
   host.innerHTML = `
    <div class="card"><h3 style="margin-bottom:6px">${ic('org')} สังกัดตามโครงสร้างองค์กร</h3>
     <div class="row" style="padding:6px 0 10px;flex-wrap:nowrap"><span class="muted small" style="width:118px;flex:none">รหัสตำแหน่งงาน</span><b class="mono" style="font-size:17px;letter-spacing:.5px;color:var(--brand)">${esc(o.position_code || '–')}</b></div>
@@ -4876,7 +4876,7 @@ const SET = {
   },
   async workflow(b) {
     const [wf, steps] = await Promise.all([q(sb.from('approval_workflows').select('*')), q(sb.from('approval_workflow_steps').select('*').order('step_order'))]);
-    const RES = { SUPERVISOR: 'หัวหน้างานโดยตรง (จากสังกัด)', HR_ROLE: 'ผู้มีบทบาท HR Admin/HR Officer', EMPLOYEE: 'ระบุบุคคล' };
+    const RES = { SUPERVISOR: 'หัวหน้างานโดยตรง (จากสังกัด)', HR_ROLE: 'ผู้มีบทบาท HR Admin/HR Officer', EMPLOYEE: 'ระบุบุคคล', SUPERVISOR_OR_HR: 'หัวหน้างาน หรือ HR (คนใดคนหนึ่งอนุมัติแล้วจบ)' };
     b.innerHTML = `<div class="notice info">${ic('stamp')}<div>Fixed Approval: หัวหน้างาน → HR → ผู้มีอำนาจอนุมัติ · เอกสารที่ส่งแล้วเก็บ Snapshot ของผู้อนุมัติ ณ เวลาที่ยื่น — การแก้ไขที่นี่มีผลกับเอกสารใหม่เท่านั้น · ผู้ยื่นอนุมัติเอกสารตนเองไม่ได้</div></div>` +
       S.L.docTypes.map(dt => { const w = wf.find(x => x.document_type_id === dt.id); const ss = steps.filter(s => w && s.workflow_id === w.id);
         return `<div class="card" style="margin-bottom:12px"><h3>${ic(DT_ICON[dt.document_code] || 'file')} ${esc(dt.document_name)} <span class="tiny muted">v${w ? w.version : '-'}</span></h3>${table(ss, [{ label: 'ขั้น', fmt: s => s.step_order }, { label: 'ชื่อขั้น', k: 'step_name' }, { label: 'ผู้อนุมัติ', fmt: s => s.resolver === 'EMPLOYEE' ? (s.approver_employee_id ? esc(empName(s.approver_employee_id, true)) : pend('OI-09 ยังไม่ระบุ')) : esc(RES[s.resolver]) }, { label: 'ผู้อนุมัติสำรอง', fmt: s => s.backup_employee_id ? esc(empName(s.backup_employee_id, true)) : '<span class="muted">–</span>' }, { label: 'บังคับ', fmt: s => s.is_required ? 'ใช่' : '<span class="badge">ข้าม</span>' }],
