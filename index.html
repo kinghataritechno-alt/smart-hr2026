@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.8</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.9</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -2844,6 +2844,7 @@ async function dashHR(el, d) {
   const T = [['#/employees', 'idcard', 'linear-gradient(135deg,#60a5fa,#1d4ed8)', 'พนักงาน'],
     ['#/org', 'org', 'linear-gradient(135deg,#818cf8,#4338ca)', 'โครงสร้าง<br>องค์กร'],
     ['#/time', 'clock', 'linear-gradient(135deg,#22d3ee,#0e7490)', 'เวลา<br>เข้า-ออก'],
+    ...(sys ? [] : [['#/docs', 'upload', 'linear-gradient(135deg,#fbbf24,#ea8a0c)', 'ยื่น<br>เอกสาร']]),  /* v1.21.9 ย้ายมาหน้าหลัก (บัญชีระบบยื่นไม่ได้ จึงไม่แสดง) */
     ['#/leave', 'leave', 'linear-gradient(135deg,#34d399,#0f9f6e)', 'การลา'],
     ['#/payroll', 'money', 'linear-gradient(135deg,#facc15,#ca8a04)', 'เงินเดือน'],
     ['#/settings', 'gear', 'linear-gradient(135deg,#94a3b8,#475569)', 'ตั้งค่า<br>ระบบ'], ['#/game', 'game', 'linear-gradient(135deg,#60a5fa,#1d4ed8)', 'เกม'], ['#/fortune', 'wand', 'linear-gradient(135deg,#c084fc,#6d28d9)', 'ดวงชะตา<br>วันนี้']];
