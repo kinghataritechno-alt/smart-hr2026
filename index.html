@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.11</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.12</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -4687,7 +4687,8 @@ PAGES.payroll = async (el, a, b) => {
   if (a === 'cert') return workCert(el);
   if (a === 'other') return payOther(el);
   if (a === 'run' && can.payroll()) return runView(el, b);
-  const T = [['mine', 'สลิปของฉัน']]; if (can.payroll()) T.unshift(['periods', 'งวดเงินเดือน']);
+  const T = [['check', 'ตรวจสอบเงินเดือน'], ['mine', 'สลิปของฉัน']]; if (can.payroll()) T.unshift(['periods', 'งวดเงินเดือน']);
+  if (!a && !can.payroll()) { const w = await sb.from('payroll_checks').select('id', { count: 'exact', head: true }).eq('employee_id', me().id).eq('status', 'SENT'); if (!w.count) a = 'mine'; }
   el.innerHTML = pageHead('เงินเดือน') + `<div class="tabs" id="ptabs"></div><div id="pbody"></div>`;
   const show = t => { const bd = $('#pbody'); loading(bd); PAY[t](bd).catch(e => bd.innerHTML = `<div class="notice bad">${esc(errMsg(e))}</div>`); };
   const t0 = T.some(x => x[0] === a) ? a : T[0][0]; tabs($('#ptabs'), T, t0, show); show(t0);
@@ -4695,6 +4696,18 @@ PAGES.payroll = async (el, a, b) => {
 const payPending = () => { const keys = ['pay_divisor_days', 'pay_hours_per_day', 'ot_workday_rate', 'holiday_work_rate', 'holiday_ot_rate', 'sso_rate_percent', 'sso_wage_ceiling', 'unpaid_leave_deduct', 'payroll_cutoff_day', 'payroll_pay_day'];
   return S.L.settingsRows.filter(r => keys.includes(r.setting_key) && (!r.confirmed || r.setting_value == null)); };
 const PAY = {
+  async check(bd) {
+    const rows = await q(sb.from('payroll_checks').select('id,status,sent_at,responded_at,data,version').eq('employee_id', me().id).neq('status', 'CANCELLED').order('sent_at', { ascending: false }));
+    const wait = rows.filter(r => r.status === 'SENT').length;
+    bd.innerHTML = `<div class="card"><div class="row" style="align-items:flex-start;gap:12px"><span style="font-size:28px;line-height:1">${ic('money')}</span><div class="grow"><b>ตรวจสอบเงินเดือนก่อนจ่าย</b>
+      <div class="small muted" style="margin-top:4px">ดูเวลาทำงาน การลา OT และยอดเงินของงวด แล้วกด "ข้อมูลถูกต้อง" หรือ "ขอแก้ไข" — HR จะแก้ไขและส่งใบใหม่ให้ตรวจอีกครั้ง</div></div></div>
+      ${wait ? `<div class="notice warn" style="margin-top:10px">${ic('alert')}<div>มีใบรอตรวจสอบ <b>${wait}</b> ใบ</div></div>` : ''}</div>` +
+      (rows.length ? rows.map(r => { const d = r.data || {}, st = PC_ST[r.status] || [r.status, '']; return `<a class="card" href="#/paycheck/${r.id}" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit">
+        <div class="grow"><b>${esc(d.period || 'ใบตรวจสอบ')}</b>${(r.version || 1) > 1 ? ` <span class="badge">ฉบับที่ ${r.version}</span>` : ''}<div class="tiny muted">${esc(d.range || '')} · ส่ง ${fDT(r.sent_at)}</div>
+        <div style="margin-top:6px"><span class="badge ${st[1]}">${st[0]}</span></div></div>
+        <div style="text-align:right"><div class="tiny muted">สุทธิโดยประมาณ</div><b style="font-size:18px">${num(d.net, 2)}</b></div>${ic('chev')}</a>`; }).join('')
+      : `<div class="empty">${ic('file')}<div>ยังไม่มีใบตรวจสอบเงินเดือน<br><span class="small muted">HR จะส่งให้ตรวจก่อนวันจ่ายเงินเดือน</span></div></div>`);
+  },
   async mine(bd) {
     const recs = await q(sb.from('payroll_records').select('*').eq('employee_id', me().id));
     const runs = recs.length ? await q(sb.from('payroll_runs').select('*').in('id', recs.map(r => r.payroll_run_id)).eq('status', 'PUBLISHED')) : [];
