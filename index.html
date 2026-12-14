@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.17</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.18</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -3617,6 +3617,9 @@ const ETAB_FN = {
   async pay(b, e, d, self) {
     if (!(can.hrAdmin() || can.payroll() || self)) { b.innerHTML = emptyBox('ไม่มีสิทธิ์ดูข้อมูลค่าจ้าง', 'lock'); return; }
     const edit = (can.hrAdmin() || can.payroll()) && !self;
+    let cur = null; if (edit) { const run = (await q(sb.from('payroll_runs').select('id,payroll_period_id,status,calculated_at').in('status', ['DRAFT', 'CALCULATED']).order('created_at', { ascending: false }).limit(1)))[0];
+      if (run) { const [rec, per, ck] = await Promise.all([q(sb.from('payroll_records').select('*').eq('payroll_run_id', run.id).eq('employee_id', e.id).limit(1)), q(sb.from('payroll_periods').select('period_name').eq('id', run.payroll_period_id).limit(1)), q(sb.from('payroll_checks').select('id,status,version,data').eq('employee_id', e.id).eq('payroll_period_id', run.payroll_period_id).neq('status', 'CANCELLED').limit(1))]);
+        cur = { run, rec: rec[0], per: per[0], ck: ck[0] }; } }
     const [sal, fx] = await Promise.all([q(sb.from('salary_histories').select('*').eq('employee_id', e.id).order('effective_from', { ascending: false })), q(sb.from('employee_fixed_items').select('*').eq('employee_id', e.id).order('effective_from', { ascending: false }))]);
     b.innerHTML = `<div class="card" style="margin-bottom:12px"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">${ic('money')} ประวัติเงินเดือน</h3><span class="grow"></span>${edit ? `<button class="btn sm pri" id="sadd">${ic('plus')} ปรับเงินเดือน</button>` : ''}</div>
      ${table(sal, [{ label: 'มีผล', fmt: r => `${fD(r.effective_from)} – ${r.effective_to ? fD(r.effective_to) : 'ปัจจุบัน'}` }, { label: 'เงินเดือน', num: 1, fmt: r => `<b>${money(r.base_salary)}</b>` }, { label: 'เหตุผล', fmt: r => esc(r.reason || '') }, { label: 'อ้างอิงการอนุมัติ', fmt: r => esc(r.approval_reference || '') }], { empty: 'ยังไม่มีข้อมูลเงินเดือน', acts: edit ? (r => `<button class="btn sm ghost" data-sedit="${r.id}">${ic('edit')} แก้ไข</button>${!r.effective_to ? `<button class="btn sm ghost" data-sdel="${r.id}" title="ลบรายการที่บันทึกผิด">${ic('x')}</button>` : ''}`) : null })}</div>
@@ -3625,7 +3628,9 @@ const ETAB_FN = {
        { empty: 'ไม่มีรายการ', acts: edit ? (r => `<button class="btn sm ghost" data-fedit="${r.id}">${ic('edit')} แก้ไข</button>` + (r.status === 'ACTIVE' ? `<button class="btn sm ghost" data-end="${r.id}">สิ้นสุด</button>` : '')) : null })}</div>
      ${edit ? `<div class="card" style="margin-top:12px"><div class="row" style="align-items:center;gap:10px"><div class="grow"><b>${ic('history')} คำนวณเงินเดือนใหม่</b>
        <div class="small muted">หลังแก้ไข/ปรับค่าจ้าง กดเพื่อคำนวณงวดปัจจุบันใหม่เฉพาะพนักงานคนนี้ — ถ้าส่งใบตรวจสอบก่อนจ่ายไปแล้ว ระบบจะออกใบฉบับใหม่ให้พนักงานตรวจอีกครั้ง</div></div>
-       <button class="btn pri" id="srecalc">${ic('check')} คำนวณใหม่</button></div></div>` : ''}`;
+       <button class="btn pri" id="srecalc">${ic('check')} คำนวณใหม่</button></div>
+       ${cur && cur.rec && cur.rec.calculation_status !== 'EXCLUDED' ? `<div id="scur" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div class="small muted" style="margin-bottom:8px">ยอด${esc(cur.per ? cur.per.period_name : 'งวดปัจจุบัน')} (คำนวณล่าสุด)${cur.ck ? ` · ใบตรวจสอบฉบับที่ ${cur.ck.version || 1} <span class="badge ${(PC_ST[cur.ck.status] || ['', ''])[1]}">${(PC_ST[cur.ck.status] || [cur.ck.status])[0]}</span>${Number((cur.ck.data || {}).net) !== Number(cur.rec.net_salary) ? ' <span class="badge b-warn">ยอดในใบไม่ตรงยอดล่าสุด</span>' : ''}` : ''}</div>
+         <div class="grid" style="gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card kpi"><span class="v" style="color:var(--good)">${money(cur.rec.gross_income)}</span><span class="l">รายได้รวม</span></div><div class="card kpi"><span class="v" style="color:var(--bad)">${money(cur.rec.total_deductions)}</span><span class="l">รายการหัก</span></div><div class="card kpi"><span class="v">${money(cur.rec.net_salary)}</span><span class="l">สุทธิ</span></div></div></div>` : cur ? `<div class="small muted" style="margin-top:10px">ยังไม่มียอดของพนักงานคนนี้ในรอบปัจจุบัน — กดคำนวณใหม่</div>` : ''}</div>` : ''}`;
     if (!edit) return;
     $('#sadd').onclick = () => formModal({ title: 'ปรับเงินเดือน', fields: [{ k: 'base_salary', label: 'เงินเดือนใหม่ (บาท)', type: 'number', step: '0.01', req: true, min: 0 }, { k: 'effective_from', label: 'มีผลตั้งแต่', type: 'date', req: true }, { k: 'reason', label: 'เหตุผล', req: true }, { k: 'approval_reference', label: 'อ้างอิงการอนุมัติ' }],
       onSubmit: async v => { const cur = sal.find(r => !r.effective_to); if (cur) { if (v.effective_from <= cur.effective_from) throw new Error('วันที่มีผลต้องหลังรายการเดิม'); await q(sb.from('salary_histories').update({ effective_to: addDays(v.effective_from, -1) }).eq('id', cur.id)); } await q(sb.from('salary_histories').insert({ employee_id: e.id, ...v })); toast('บันทึกแล้ว', 'good'); ETAB_FN.pay(b, e, d, self); } });
@@ -3639,12 +3644,15 @@ const ETAB_FN = {
         if (!S.payFix) return toast('ออกใบตรวจสอบใหม่ได้เฉพาะผู้รับผิดชอบแก้ไข (ณัชชากัญญ์ / วิภาวี)', 'bad');
         const n = await confirmDlg('ระบุสิ่งที่เปลี่ยน — ระบบจะคำนวณใหม่และส่งใบตรวจสอบฉบับใหม่ให้พนักงาน', { okText: 'คำนวณใหม่ + ออกใบใหม่', input: { label: 'สิ่งที่เปลี่ยน', required: true } }); if (!n) return;
         const x = await guard(() => rpc('pay_check_resolve', { p_id: ck.id, p_note: n })); if (x) toast(`คำนวณใหม่แล้ว · ส่งใบฉบับที่ ${x.version} · สุทธิ ${num(x.net_before, 2)} → ${num(x.net_after, 2)}`, 'good');
+        await ETAB_FN.pay(b, e, d, self); flashCur();
       } else {
         const before = (await q(sb.from('payroll_records').select('net_salary').eq('payroll_run_id', run.id).eq('employee_id', e.id).limit(1)))[0];
         const x = await guard(() => rpc('payroll_calculate', { p_run: run.id, p_emp: e.id })); if (!x) return;
         const after = (await q(sb.from('payroll_records').select('net_salary').eq('payroll_run_id', run.id).eq('employee_id', e.id).limit(1)))[0];
         toast(`คำนวณใหม่แล้ว · สุทธิ ${before ? num(before.net_salary, 2) : '–'} → ${after ? num(after.net_salary, 2) : '–'}`, 'good');
+        await ETAB_FN.pay(b, e, d, self); flashCur();
       } };
+    function flashCur() { const c = $('#scur'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.style.transition = 'background .6s'; c.style.background = 'rgba(34,197,94,.18)'; setTimeout(() => c.style.background = '', 1500); } }
     on(b, 'click', '[data-sedit]', (ev, bt) => { const r = sal.find(x => x.id === bt.dataset.sedit); const i = sal.indexOf(r), prev = sal[i + 1];
       formModal({ title: 'แก้ไขประวัติเงินเดือน (กรณีบันทึกผิด)', values: r, intro: '<div class="notice">ใช้แก้ข้อมูลที่บันทึกผิด — ถ้าเป็นการขึ้นเงินเดือนจริง ให้ใช้ปุ่ม ปรับเงินเดือน เพื่อเก็บประวัติ · ทุกการแก้ไขถูกบันทึกใน Audit Log</div>',
         fields: [{ k: 'base_salary', label: 'เงินเดือน (บาท)', type: 'number', step: '0.01', req: true, min: 0 }, { k: 'effective_from', label: 'มีผลตั้งแต่', type: 'date', req: true }, { k: 'reason', label: 'เหตุผล', req: true }, { k: 'approval_reference', label: 'อ้างอิงการอนุมัติ' }],
