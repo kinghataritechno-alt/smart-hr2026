@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.16</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.17</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -3623,12 +3623,28 @@ const ETAB_FN = {
      <div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">รายรับและรายการหักคงที่</h3><span class="grow"></span>${edit ? `<button class="btn sm" id="fadd">${ic('plus')} เพิ่มรายการ</button>` : ''}</div>
      ${table(fx, [{ label: 'รายการ', fmt: r => `${esc(nameOf('payItems', r.item_type_id, 'item_name'))} <span class="badge ${nameOf('payItems', r.item_type_id, 'item_type') === 'EARNING' ? 'b-good' : 'b-bad'}">${nameOf('payItems', r.item_type_id, 'item_type') === 'EARNING' ? 'รายได้' : 'รายการหัก'}</span>` }, { label: 'จำนวน', num: 1, fmt: r => money(r.amount) }, { label: 'ช่วงเวลา', fmt: r => `${fD(r.effective_from)} – ${r.effective_to ? fD(r.effective_to) : 'ไม่กำหนด'}` }, { label: 'สถานะ', fmt: r => r.status === 'ACTIVE' ? '<span class="badge b-good">ใช้งาน</span>' : '<span class="badge">ปิด</span>' }, { label: 'หมายเหตุ', fmt: r => esc(r.note || '') }],
        { empty: 'ไม่มีรายการ', acts: edit ? (r => `<button class="btn sm ghost" data-fedit="${r.id}">${ic('edit')} แก้ไข</button>` + (r.status === 'ACTIVE' ? `<button class="btn sm ghost" data-end="${r.id}">สิ้นสุด</button>` : '')) : null })}</div>
-     <div class="tiny muted" style="margin-top:8px">แก้ไขแล้ว ต้องคำนวณรอบเงินเดือนใหม่ และออกใบตรวจสอบก่อนจ่ายฉบับใหม่ให้พนักงาน (ปุ่ม คำนวณใหม่ + ออกใบใหม่ ในใบตรวจสอบ)</div>`;
+     ${edit ? `<div class="card" style="margin-top:12px"><div class="row" style="align-items:center;gap:10px"><div class="grow"><b>${ic('history')} คำนวณเงินเดือนใหม่</b>
+       <div class="small muted">หลังแก้ไข/ปรับค่าจ้าง กดเพื่อคำนวณงวดปัจจุบันใหม่เฉพาะพนักงานคนนี้ — ถ้าส่งใบตรวจสอบก่อนจ่ายไปแล้ว ระบบจะออกใบฉบับใหม่ให้พนักงานตรวจอีกครั้ง</div></div>
+       <button class="btn pri" id="srecalc">${ic('check')} คำนวณใหม่</button></div></div>` : ''}`;
     if (!edit) return;
     $('#sadd').onclick = () => formModal({ title: 'ปรับเงินเดือน', fields: [{ k: 'base_salary', label: 'เงินเดือนใหม่ (บาท)', type: 'number', step: '0.01', req: true, min: 0 }, { k: 'effective_from', label: 'มีผลตั้งแต่', type: 'date', req: true }, { k: 'reason', label: 'เหตุผล', req: true }, { k: 'approval_reference', label: 'อ้างอิงการอนุมัติ' }],
       onSubmit: async v => { const cur = sal.find(r => !r.effective_to); if (cur) { if (v.effective_from <= cur.effective_from) throw new Error('วันที่มีผลต้องหลังรายการเดิม'); await q(sb.from('salary_histories').update({ effective_to: addDays(v.effective_from, -1) }).eq('id', cur.id)); } await q(sb.from('salary_histories').insert({ employee_id: e.id, ...v })); toast('บันทึกแล้ว', 'good'); ETAB_FN.pay(b, e, d, self); } });
     $('#fadd').onclick = () => formModal({ title: 'เพิ่มรายรับ/รายการหักคงที่', fields: [{ k: 'item_type_id', label: 'รายการ', type: 'select', req: true, opts: S.L.payItems.filter(x => x.active_status === 'ACTIVE' && !['SALARY', 'SSO', 'UNPAID_LEAVE', 'OT_WORKDAY', 'HOLIDAY_WORK', 'OT_HOLIDAY'].includes(x.item_code)).map(x => [x.id, `${x.item_name} (${x.item_type === 'EARNING' ? 'รายได้' : 'หัก'})`]) }, { k: 'amount', label: 'จำนวนเงินต่อเดือน', type: 'number', step: '0.01', req: true, min: 0 }, { k: 'effective_from', label: 'เริ่ม', type: 'date', req: true }, { k: 'effective_to', label: 'สิ้นสุด', type: 'date' }, { k: 'note', label: 'หมายเหตุ', full: true }],
       onSubmit: async v => { await q(sb.from('employee_fixed_items').insert({ employee_id: e.id, ...v })); toast('บันทึกแล้ว', 'good'); ETAB_FN.pay(b, e, d, self); } });
+    $('#srecalc').onclick = async () => {
+      const run = (await q(sb.from('payroll_runs').select('id,payroll_period_id,status').in('status', ['DRAFT', 'CALCULATED']).order('created_at', { ascending: false }).limit(1)))[0];
+      if (!run) return toast('ยังไม่มีรอบเงินเดือนที่เปิดอยู่ (ร่าง/คำนวณแล้ว)', 'bad');
+      const ck = (await q(sb.from('payroll_checks').select('id,status').eq('employee_id', e.id).eq('payroll_period_id', run.payroll_period_id).neq('status', 'CANCELLED').limit(1)))[0];
+      if (ck) {
+        if (!S.payFix) return toast('ออกใบตรวจสอบใหม่ได้เฉพาะผู้รับผิดชอบแก้ไข (ณัชชากัญญ์ / วิภาวี)', 'bad');
+        const n = await confirmDlg('ระบุสิ่งที่เปลี่ยน — ระบบจะคำนวณใหม่และส่งใบตรวจสอบฉบับใหม่ให้พนักงาน', { okText: 'คำนวณใหม่ + ออกใบใหม่', input: { label: 'สิ่งที่เปลี่ยน', required: true } }); if (!n) return;
+        const x = await guard(() => rpc('pay_check_resolve', { p_id: ck.id, p_note: n })); if (x) toast(`คำนวณใหม่แล้ว · ส่งใบฉบับที่ ${x.version} · สุทธิ ${num(x.net_before, 2)} → ${num(x.net_after, 2)}`, 'good');
+      } else {
+        const before = (await q(sb.from('payroll_records').select('net_salary').eq('payroll_run_id', run.id).eq('employee_id', e.id).limit(1)))[0];
+        const x = await guard(() => rpc('payroll_calculate', { p_run: run.id, p_emp: e.id })); if (!x) return;
+        const after = (await q(sb.from('payroll_records').select('net_salary').eq('payroll_run_id', run.id).eq('employee_id', e.id).limit(1)))[0];
+        toast(`คำนวณใหม่แล้ว · สุทธิ ${before ? num(before.net_salary, 2) : '–'} → ${after ? num(after.net_salary, 2) : '–'}`, 'good');
+      } };
     on(b, 'click', '[data-sedit]', (ev, bt) => { const r = sal.find(x => x.id === bt.dataset.sedit); const i = sal.indexOf(r), prev = sal[i + 1];
       formModal({ title: 'แก้ไขประวัติเงินเดือน (กรณีบันทึกผิด)', values: r, intro: '<div class="notice">ใช้แก้ข้อมูลที่บันทึกผิด — ถ้าเป็นการขึ้นเงินเดือนจริง ให้ใช้ปุ่ม ปรับเงินเดือน เพื่อเก็บประวัติ · ทุกการแก้ไขถูกบันทึกใน Audit Log</div>',
         fields: [{ k: 'base_salary', label: 'เงินเดือน (บาท)', type: 'number', step: '0.01', req: true, min: 0 }, { k: 'effective_from', label: 'มีผลตั้งแต่', type: 'date', req: true }, { k: 'reason', label: 'เหตุผล', req: true }, { k: 'approval_reference', label: 'อ้างอิงการอนุมัติ' }],
