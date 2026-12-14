@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.12</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.13</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -2801,7 +2801,7 @@ function simpleTiles(m) {
     { h: '#/docs', i: 'upload', c: 'linear-gradient(135deg,#34d399,#0f9f6e)', tl: 'ขอ<br>อนุมัติ' },
     { h: '#/docs/history', i: 'history', c: 'linear-gradient(135deg,#fbbf24,#ea8a0c)', tl: 'ประวัติ<br>ขออนุมัติ' },
     { h: '#/leave', i: 'cal', c: 'linear-gradient(135deg,#a78bfa,#6d28d9)', tl: 'วันลา<br>คงเหลือ' },
-    { h: '#/payroll/hub', i: 'money', c: 'linear-gradient(135deg,#60a5fa,#1d4ed8)', tl: 'สลิป<br>เงินเดือน' }, gameTile(), fortuneTile()];
+    { h: '#/payroll/hub', i: 'money', c: 'linear-gradient(135deg,#60a5fa,#1d4ed8)', tl: 'เงินเดือน' }, gameTile(), fortuneTile()];
   if (S.pendingCount || m.pending_approvals) t.push({ h: '#/approve/tab/pending', i: 'approve', c: 'linear-gradient(135deg,#4ade80,#16a34a)', tl: 'อนุมัติ<br>เอกสาร' });
   if (m.tasks_open) t.push({ h: '#/tasks', i: 'tasks', c: 'linear-gradient(135deg,#f472b6,#db2777)', tl: 'สิ่งที่<br>ต้องทำ' });
   return t;
@@ -4777,7 +4777,9 @@ async function myPayRecs() {
 }
 const perLabel = r => esc(r.per.period_name) + (r.run.run_number > 1 ? ` (รอบเพิ่มเติม ${r.run.run_number})` : '');
 async function payHub(el) {
-  const M = [['#/payroll/summary', 'pie', '#0ea5e9', 'สรุปเงินเดือน', 'รายละเอียดรายได้-รายการหักของเดือนนั้น'],
+  const w = await sb.from('payroll_checks').select('id', { count: 'exact', head: true }).eq('employee_id', me().id).eq('status', 'SENT');
+  const M = [['#/payroll/check', 'check', '#ea580c', 'ตรวจสอบเงินเดือน' + (w.count ? ` <span class="badge b-warn">รอตรวจ ${w.count}</span>` : ''), 'ตรวจเวลา การลา OT และยอดเงินก่อนจ่าย แล้วยืนยันหรือขอแก้ไข'],
+    ['#/payroll/summary', 'pie', '#0ea5e9', 'สรุปเงินเดือน', 'รายละเอียดรายได้-รายการหักของเดือนนั้น'],
     ['#/payroll/mine', 'money', '#2563eb', 'สลิปเงินเดือน', 'ดูและพิมพ์ / บันทึก PDF สลิปแต่ละงวด'],
     ['#/payroll/cert', 'report', '#16a34a', 'หนังสือรับรองการทำงาน', 'ร่างหนังสือรับรองจากข้อมูลพนักงาน'],
     ['#/payroll/other', 'menu', '#ea8a0c', 'อื่นๆ', 'รายได้สะสมทั้งปี · หนังสือรับรองภาษี · ติดต่อ HR']];
