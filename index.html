@@ -1821,7 +1821,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.18</div>
+      <div class="sbver">Smart Terminal HR<br>v1.21.19</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -1864,7 +1864,7 @@ async function refreshCounters() {
   try {
     const [r, p] = await Promise.all([sb.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null), rpc('my_pending_approvals')]);
     S.unread = r.count || 0; S.pendingCount = (p || []).length;
-    try { if (can.hr()) { if (S.payFix === undefined) S.payFix = await rpc('is_pay_fix_team').catch(() => false); if (S.payFix) { const pf = await sb.from('payroll_checks').select('id', { count: 'exact', head: true }).eq('status', 'FIX_REQUESTED'); S.payFixCount = pf.count || 0; } } } catch (e) { }
+    try { if (can.hr()) { if (S.payFix === undefined) S.payFix = await rpc('is_pay_fix_team').catch(() => undefined); if (S.payFix) { const pf = await sb.from('payroll_checks').select('id', { count: 'exact', head: true }).eq('status', 'FIX_REQUESTED'); S.payFixCount = pf.count || 0; } } } catch (e) { }
     try { if (can.hr()) { const x = await sb.from('hr_threads').select('id', { count: 'exact', head: true }).eq('hr_unread', true); S.hrInbox = x.count || 0; }
       if (!me().is_system) { const y = await sb.from('hr_threads').select('id', { count: 'exact', head: true }).eq('employee_id', me().id).eq('emp_unread', true); S.empChat = y.count || 0; } } catch (e) { }
     ['#ndot', '#ndot2'].forEach(s => { const d = $(s); if (d) { d.textContent = S.unread > 99 ? '99+' : S.unread; d.classList.toggle('hidden', !S.unread); } });
@@ -3641,7 +3641,6 @@ const ETAB_FN = {
       if (!run) return toast('ยังไม่มีรอบเงินเดือนที่เปิดอยู่ (ร่าง/คำนวณแล้ว)', 'bad');
       const ck = (await q(sb.from('payroll_checks').select('id,status').eq('employee_id', e.id).eq('payroll_period_id', run.payroll_period_id).neq('status', 'CANCELLED').limit(1)))[0];
       if (ck) {
-        if (!S.payFix) return toast('ออกใบตรวจสอบใหม่ได้เฉพาะผู้รับผิดชอบแก้ไข (ณัชชากัญญ์ / วิภาวี)', 'bad');
         const n = await confirmDlg('ระบุสิ่งที่เปลี่ยน — ระบบจะคำนวณใหม่และส่งใบตรวจสอบฉบับใหม่ให้พนักงาน', { okText: 'คำนวณใหม่ + ออกใบใหม่', input: { label: 'สิ่งที่เปลี่ยน', required: true } }); if (!n) return;
         const x = await guard(() => rpc('pay_check_resolve', { p_id: ck.id, p_note: n })); if (x) toast(`คำนวณใหม่แล้ว · ส่งใบฉบับที่ ${x.version} · สุทธิ ${num(x.net_before, 2)} → ${num(x.net_after, 2)}`, 'good');
         await ETAB_FN.pay(b, e, d, self); flashCur();
@@ -4415,7 +4414,7 @@ async function docDetail(el, id, opt = {}) {
   on(el, 'click', '[data-dl]', async (e, b) => { const u = await guard(() => signedUrl(b.dataset.dl)); window.open(u, '_blank', 'noopener'); });
   if ($('#xsub')) $('#xsub').onclick = async () => { const r = await guard(() => rpc('doc_submit', { p_doc: d.id })); toast(r && r.auto ? 'บันทึกแล้ว — กรรมการบริษัทไม่ต้องขออนุมัติ' : 'ส่งอนุมัติแล้ว', 'good'); docDetail(el, id, opt); };
   if ($('#xdel')) $('#xdel').onclick = async () => { if (await confirmDlg('ลบร่างเอกสารนี้?', { danger: true, okText: 'ลบ' })) { await guard(() => q(sb.from('document_requests').delete().eq('id', d.id)), 'ลบแล้ว'); location.hash = '#/docs'; } };
-  if ($('#xretype') && S.payFix === undefined) S.payFix = await rpc('is_pay_fix_team').catch(() => false);
+  if ($('#xretype') && S.payFix === undefined) S.payFix = await rpc('is_pay_fix_team').catch(() => undefined);
   if ($('#xretype') && !S.payFix) $('#xretype').remove();
   if ($('#xfixbox')) { if (!S.payFix) $('#xfixbox').remove(); else { const ck = (await q(sb.from('payroll_checks').select('id,status').eq('employee_id', d.requester_employee_id).neq('status', 'CANCELLED').order('sent_at', { ascending: false }).limit(1)))[0];
     if (!ck) $('#xfixbox').remove(); else { $('#xfixbox').innerHTML = `<div class="small muted" style="margin:14px 0 8px">หรือแก้ด้วยวิธีอื่น (เช่น ไม่ได้ขาดงานจริง):</div>${pcFixBtns()}`;
@@ -4684,7 +4683,7 @@ PAGES.paycheck = async (el, id) => {
   const own = r.employee_id === me().id;
   if (own && !r.viewed_at) { try { await rpc('pay_check_viewed', { p_id: id }); } catch (e) { } }
   const canAct = own && ['SENT', 'CONFIRMED', 'FIX_REQUESTED'].includes(r.status);
-  if (S.payFix === undefined) S.payFix = await rpc('is_pay_fix_team').catch(() => false);
+  if (S.payFix === undefined) S.payFix = await rpc('is_pay_fix_team').catch(() => undefined);
   const canFix = !own && S.payFix && ['FIX_REQUESTED', 'FIXED'].includes(r.status); const canRe = !own && S.payFix && ['SENT', 'CONFIRMED'].includes(r.status); const ver = r.version || 1, hist = r.history || [];
   const st = r.status === 'CONFIRMED' ? `<div class="notice good">${ic('check')}<div>ยืนยันว่าข้อมูลถูกต้องแล้ว เมื่อ ${fDT(r.responded_at)}</div></div>`
     : r.status === 'FIX_REQUESTED' ? `<div class="notice bad">${ic('alert')}<div>ขอแก้ไขแล้ว เมื่อ ${fDT(r.responded_at)}<div class="small">${esc(r.response_note || '')}</div><div class="small muted">HR จะแก้ไขและส่งใบตรวจสอบฉบับใหม่ให้ตรวจอีกครั้ง · ถ้ามีรายการต้องแก้เพิ่ม กด "ขอแก้ไขเพิ่ม" ได้</div></div></div>`
