@@ -1320,6 +1320,125 @@ input.thd-src{position:absolute!important;right:0;bottom:0;width:1px!important;h
 /* การ์ดว่าง "ยังไม่มีรายการ" */
 :root:not(#_):not(#__):not(#___):has(.shell) .empty{color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.55)}
 :root:not(#_):not(#__):not(#___):has(.shell) .empty svg{opacity:.9;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+/* ===================== v1.22.0 MASTER UI/UX STANDARD V01 — micro-interactions (Liquid Glass F2) ===================== */
+@keyframes uxbump{0%{transform:scale(1)}30%{transform:scale(1.4)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes uxnope{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes uxsp{to{transform:rotate(360deg)}}
+@keyframes uxsh{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes uxtin{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes uxtout{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes uxtp{to{transform:scaleX(0)}}
+.ux-bump{animation:uxbump .5s cubic-bezier(.34,1.56,.64,1)}
+.ux-nope{animation:uxnope .38s cubic-bezier(.2,.8,.2,1)}
+/* 1 Press feedback */
+:root:not(#_):not(#__):not(#___) .ux-prs{transform:scale(.95)!important;filter:brightness(1.12);transition:transform .08s ease,filter .08s ease!important}
+/* 4 Focus ring — เฉพาะเมื่อใช้คีย์บอร์ด */
+:root:not(#_):not(#__):not(#___) :focus-visible{outline:2.5px solid #ffb070!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,176,112,.22)}
+:root:not(#_):not(#__):not(#___) .inp:focus-visible{outline-offset:1px}
+/* 7 Loading button */
+:root:not(#_):not(#__):not(#___) .ux-busy{cursor:progress;pointer-events:auto}
+:root:not(#_):not(#__):not(#___) .ux-busy::before{content:"";display:inline-block;flex:none;width:16px;height:16px;margin-right:6px;vertical-align:-3px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:uxsp .7s linear infinite}
+:root:not(#_):not(#__):not(#___) .btn.icon.ux-busy::before{margin:0}
+:root:not(#_):not(#__):not(#___) .btn.icon.ux-busy>svg{display:none}
+:root:not(#_):not(#__):not(#___):has(.ov) .ux-busy:not(.ov .ux-busy)::before{display:none}
+/* 8 Skeleton */
+.ux-skel{display:grid;gap:12px;padding:6px 0}
+.ux-skc{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.16));border:1px solid rgba(255,255,255,.14)}
+.ux-sk{display:block;height:14px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.10) 25%,rgba(255,255,255,.26) 40%,rgba(255,255,255,.10) 60%);background-size:400% 100%;animation:uxsh 1.3s linear infinite}
+:root:not(:has(.shell)) .ux-sk{background-color:rgba(15,29,51,.08)}
+/* 13 Toast + Undo */
+:root:not(#_):not(#__):not(#___) .toasts{z-index:300;gap:8px}
+:root:not(#_):not(#__):not(#___) .toast{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px 11px 14px;border-radius:18px;background:rgba(20,34,64,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px rgba(0,0,0,.4);color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.4);animation:uxtin .32s cubic-bezier(.34,1.56,.64,1)}
+:root:not(#_):not(#__):not(#___) .toast.good,:root:not(#_):not(#__):not(#___) .toast.bad{background:rgba(20,34,64,.88)}
+:root:not(#_):not(#__):not(#___) .toast.bad{border-color:rgba(255,138,132,.7)}
+.toast .ti{display:flex;flex:none;color:#ffb070}.toast .ti svg{width:22px;height:22px}
+.toast.good .ti{color:#6ff0a4}.toast.bad .ti{color:#ff8a84}
+.toast .tm{flex:1;min-width:0;line-height:1.4}
+.toast .tb{flex:none;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,176,112,.6);background:rgba(255,176,112,.16);color:#ffd2ae;font:600 15px Kanit,sans-serif;cursor:pointer}
+.toast .tx{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:rgba(255,255,255,.8);cursor:pointer}
+.toast .tx svg{width:18px;height:18px}
+.toast .tp{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffb070;transform-origin:left;animation:uxtp linear forwards}
+.toast.paused .tp{animation-play-state:paused}
+.toast.out{animation:uxtout .22s ease forwards}
+@media (max-width:699px){:root:not(#_):not(#__):not(#___):has(#bnav) .toasts{bottom:calc(96px + env(safe-area-inset-bottom))}}
+/* 5 Inline validation */
+:root:not(#_):not(#__):not(#___) .f.ux-inv .inp,:root:not(#_):not(#__):not(#___) .f.ux-inv textarea{border-color:#ff8a84!important;box-shadow:0 0 0 3px rgba(255,138,132,.22)!important}
+:root:not(#_):not(#__):not(#___) .f.ux-ok .inp{border-color:rgba(111,240,164,.8)!important}
+.ux-msg{display:flex;gap:6px;align-items:flex-start;margin-top:5px;font-size:13.5px;font-weight:400;line-height:1.35;color:#ffc2be}
+.ux-msg svg{width:17px;height:17px;flex:none;margin-top:1px}
+:root:not(:has(.shell)) .ux-msg{color:#b91c1c}
+/* 6 Password */
+.ux-pw{position:relative;display:block}.ux-pw .inp{padding-right:52px}
+.ux-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;opacity:.85;cursor:pointer;border-radius:12px}
+.ux-eye svg{width:21px;height:21px}
+.ux-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0 4px}
+.ux-meter i{height:7px;border-radius:4px;background:rgba(255,255,255,.2);transition:background .3s,box-shadow .3s}
+.ux-meter[data-s="1"] i:nth-child(1){background:#ff8a84;box-shadow:0 0 10px rgba(255,138,132,.6)}
+.ux-meter[data-s="2"] i:nth-child(-n+2){background:#ffb672;box-shadow:0 0 10px rgba(255,182,114,.6)}
+.ux-meter[data-s="3"] i:nth-child(-n+3){background:#d7f07a;box-shadow:0 0 10px rgba(215,240,122,.5)}
+.ux-meter[data-s="4"] i{background:#6ff0a4;box-shadow:0 0 10px rgba(111,240,164,.6)}
+.ux-ml{display:block;font-size:14px;font-weight:600}
+.ux-rules{display:grid;gap:3px;margin-top:6px;font-size:13.5px;font-weight:400;opacity:.85}
+.ux-rules span{display:flex;gap:6px;align-items:center;transition:color .2s}.ux-rules svg{width:16px;height:16px;opacity:.45}
+.ux-rules span.ok{color:#6ff0a4}.ux-rules span.ok svg{opacity:1}
+:root:not(:has(.shell)) .ux-rules span.ok{color:#15803d}
+.ux-hh{margin:4px 0 0;opacity:.9}
+/* 3 Stepper */
+.ux-stp{display:flex;align-items:center;gap:8px}
+.ux-stp .inp{flex:1;min-width:0;text-align:center;font-weight:600;-moz-appearance:textfield}
+.ux-stp .inp::-webkit-inner-spin-button,.ux-stp .inp::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ux-sb{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.45);color:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ux-sb svg{width:20px;height:20px}
+:root:not(:has(.shell)) .ux-sb{border-color:var(--line);background:#fff}
+/* 2 Toggle switch */
+:root:not(#_):not(#__):not(#___) input.ux-sw{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border-radius:99px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);cursor:pointer;transition:background .25s,border-color .25s}
+:root:not(#_):not(#__):not(#___) input.ux-sw::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:99px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.34,1.56,.64,1),width .15s}
+:root:not(#_):not(#__):not(#___) input.ux-sw:checked{background:linear-gradient(180deg,#5fe39a,#25a862);border-color:rgba(190,255,215,.7)}
+:root:not(#_):not(#__):not(#___) input.ux-sw:checked::after{transform:translateX(20px)}
+:root:not(#_):not(#__):not(#___) input.ux-sw:active::after{width:32px}
+:root:not(#_):not(#__):not(#___) input.ux-sw:checked:active::after{transform:translateX(14px)}
+:root:not(#_):not(#__):not(#___) input.ux-sw.ux-wait{opacity:.6;cursor:progress}
+:root:not(#_):not(#__):not(#___) input.ux-sw:disabled{opacity:.45;cursor:not-allowed}
+/* ธีม: segmented */
+.ux-seg{position:relative;display:grid!important;grid-template-columns:repeat(3,1fr);gap:0;margin-top:8px;padding:4px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.2));border:1px solid rgba(255,255,255,.2);max-width:360px}
+.ux-seg button{position:relative;z-index:1;min-height:40px;border:0;background:none;color:#fff;font:500 14.5px Kanit,sans-serif;display:flex;gap:5px;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;transition:color .2s;text-shadow:inherit}
+.ux-seg button svg{width:17px;height:17px}
+.ux-seg button[aria-pressed=true]{color:#2a1608;text-shadow:none;font-weight:600}
+.ux-seg .ux-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:linear-gradient(180deg,#ffd0a8,#ffa463);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(214,104,28,.4);transition:transform .32s cubic-bezier(.34,1.56,.64,1)}
+/* 11 Copy */
+.ux-copied{position:relative}.ux-cpb{position:relative;vertical-align:middle;margin-left:4px}
+.ux-cpl{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border-radius:10px;background:#1f9d5b;color:#fff;font:600 13px Kanit,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);text-shadow:none;pointer-events:none;animation:uxtin .25s cubic-bezier(.34,1.56,.64,1);z-index:5}
+.ux-nope>.ux-cpl{background:#b91c1c}
+/* 12 Hold to confirm */
+.ux-hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ux-hold .ux-fill{position:absolute;inset:0;background:rgba(255,255,255,.34);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none}
+.ux-hold.ux-rel .ux-fill{transition:transform .3s ease}
+.ux-hold>*:not(.ux-fill){position:relative}
+.ux-hold.ux-holding{transform:scale(.97)}
+/* 14 Swipe */
+.ux-swr{position:relative;overflow:hidden;border-radius:16px;transition:height .24s ease,opacity .24s ease,margin .24s ease}
+.ux-swr.ux-gone{height:0!important;opacity:0;margin:0!important}
+.ux-sa{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 20px;font-weight:700;font-size:16px;color:#fff;opacity:0;transition:opacity .15s;border-radius:16px}
+.ux-sa svg{width:22px;height:22px}
+.ux-sa.ok{background:linear-gradient(90deg,#1f9d5b,#3cc47c)}
+.ux-sa.go{justify-content:flex-end;background:linear-gradient(270deg,#1d4ed8,#3b82f6)}
+.ux-swr.ux-r .ux-sa.ok,.ux-swr.ux-l .ux-sa.go{opacity:1}
+.ux-swr.ux-arm .ux-sa svg{animation:uxbump .4s cubic-bezier(.34,1.56,.64,1)}
+.ux-swf{position:relative;transition:transform .26s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+.ux-swr:is(.ux-r,.ux-l) .ux-swf{background:rgba(20,34,64,.96);border-radius:16px}
+.ux-swr a{-webkit-user-drag:none}
+.ux-swr.ux-err .ux-swf{box-shadow:0 0 0 2px #ff8a84;border-radius:16px}
+.ux-swhint{font-size:13.5px;opacity:.85;margin:-2px 0 8px}
+/* 15 Pull to refresh */
+#uxptr{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));z-index:250;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:rgba(20,34,64,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);box-shadow:0 10px 24px rgba(0,0,0,.35);color:#fff;font:500 14px Kanit,sans-serif;transform:translate(-50%,-90px);opacity:0;pointer-events:none}
+#uxptr>span:first-child{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14)}
+#uxptr svg{width:18px;height:18px}
+#uxptr.ux-arm{color:#ffb070}
+#uxptr.ux-spin>span:first-child{animation:uxsp .8s linear infinite}
+/* ลดการเคลื่อนไหว */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+:root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+:root[data-motion=reduce] .ux-busy::before{border-right-color:currentColor;opacity:.6}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -1342,7 +1461,7 @@ const S = { ctx: null, dir: [], dirMap: {}, L: {}, settings: {}, unread: 0, pend
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = v => v == null ? '' : String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const on = (el, ev, sel, fn) => el.addEventListener(ev, e => { const t = e.target.closest(sel); if (t && el.contains(t)) fn(e, t); });
+const on = (el, ev, sel, fn) => el.addEventListener(ev, e => { const t = e.target.closest(sel); if (!t || !el.contains(t)) return; const isB = ev === 'click' && (t.tagName === 'BUTTON' || t.classList.contains('btn')); if (isB && t.__uxBusy) { e.preventDefault(); uxBump(t, 'ux-nope'); return; } const r = fn(e, t); if (isB && r && typeof r.then === 'function') { uxBusy(t, true); r.then(() => uxBusy(t, false), () => uxBusy(t, false)); } });
 const uid = () => Math.random().toString(36).slice(2, 10);
 const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
@@ -1464,10 +1583,22 @@ const badge = (map, k) => { const v = map[k] || [k || '–', '']; return `<span 
 const pend = (t = 'รอยืนยัน') => `<span class="pending-flag">${ic('alert')} ${esc(t)}</span>`;
 
 /* ===================== UI: toast / modal / forms ===================== */
-function toast(msg, type = '') {
-  let c = $('.toasts'); if (!c) { c = document.createElement('div'); c.className = 'toasts'; document.body.appendChild(c); }
-  const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg; c.appendChild(t);
-  setTimeout(() => t.remove(), type === 'bad' ? 6000 : 3200);
+/* v1.22.0 Toast: ไอคอน + ปุ่มเลิกทำ/ดำเนินการ + แถบเวลา (หยุดนับเมื่อชี้หรือโฟกัส) — toast(msg, type, { undo, action:{label,fn}, ms, onDone(why) }) */
+function toast(msg, type = '', o = {}) {
+  let c = $('.toasts'); if (!c) { c = document.createElement('div'); c.className = 'toasts'; c.setAttribute('aria-live', 'polite'); document.body.appendChild(c); }
+  while (c.children.length >= 3) { const f = c.firstChild; f.__uxClose ? f.__uxClose('close') : f.remove(); }
+  const ms = o.ms || (o.undo || o.action ? 5000 : type === 'bad' ? 6000 : 3200);
+  const t = document.createElement('div'); t.className = 'toast ' + type; t.setAttribute('role', type === 'bad' ? 'alert' : 'status');
+  t.innerHTML = `<span class="ti">${ic(type === 'bad' ? 'alert' : type === 'good' ? 'check' : 'bell')}</span><span class="tm"></span>${o.undo ? '<button type="button" class="tb" data-k="u">เลิกทำ</button>' : ''}${o.action ? '<button type="button" class="tb" data-k="a"></button>' : ''}<button type="button" class="tx" data-k="x" aria-label="ปิดข้อความ">${ic('x')}</button><i class="tp" style="animation-duration:${ms}ms"></i>`;
+  $('.tm', t).textContent = msg; if (o.action) $('[data-k=a]', t).textContent = o.action.label;
+  let left = ms, t0 = Date.now(), tid, done = false;
+  const close = why => { if (done) return; done = true; clearTimeout(tid); t.classList.add('out'); setTimeout(() => t.remove(), uxReduced() ? 0 : 220); if (o.onDone) try { o.onDone(why); } catch (e) { console.error(e); } };
+  t.__uxClose = close;
+  const run = () => { t0 = Date.now(); clearTimeout(tid); tid = setTimeout(() => close('timeout'), left); t.classList.remove('paused'); };
+  const pause = () => { clearTimeout(tid); left = Math.max(800, left - (Date.now() - t0)); t.classList.add('paused'); };
+  t.addEventListener('mouseenter', pause); t.addEventListener('mouseleave', run); t.addEventListener('focusin', pause); t.addEventListener('focusout', run);
+  t.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return; if (k === 'u') { close('undo'); o.undo(); } else if (k === 'a') { close('action'); o.action.fn(); } else close('close'); });
+  c.appendChild(t); run(); return close;
 }
 function errMsg(e) {
   const m = (e && (e.message || e.error_description || e.msg)) || String(e);
@@ -1492,16 +1623,17 @@ function modal({ title, body = '', foot = '', wide = false, onClose }) {
   document.body.appendChild(ov);
   return { el: ov, body: $('.mb', ov), foot: $('.mf', ov), close };
 }
-function confirmDlg(msg, { okText = 'ยืนยัน', danger = false, input = null } = {}) {
+function confirmDlg(msg, { okText = 'ยืนยัน', danger = false, input = null, hold = false } = {}) {
   return new Promise(res => {
-    const m = modal({ title: 'ยืนยัน', body: `<p style="margin:0 0 10px">${esc(msg)}</p>${input ? `<label class="f ${input.required ? 'req' : ''}">${esc(input.label)}<textarea class="inp" id="cfin">${esc(input.value || '')}</textarea></label>` : ''}`,
-      foot: `<button class="btn" data-c>ยกเลิก</button><button class="btn ${danger ? 'bad' : 'pri'}" data-ok>${esc(okText)}</button>`, onClose: () => res(null) });
+    const m = modal({ title: 'ยืนยัน', body: `<p style="margin:0 0 10px">${esc(msg)}</p>${input ? `<label class="f ${input.required ? 'req' : ''}">${esc(input.label)}<textarea class="inp" id="cfin">${esc(input.value || '')}</textarea></label>` : ''}${hold ? `<p class="ux-hh small" aria-live="polite">กดค้างปุ่ม “${esc(okText)}” 1.5 วินาทีเพื่อยืนยัน (หรือกด Space ค้างไว้)</p>` : ''}`,
+      foot: `<button class="btn" data-c>ยกเลิก</button><button class="btn ${danger ? 'bad' : 'pri'}" data-ok><span>${esc(okText)}</span></button>`, onClose: () => res(null) });
     $('[data-c]', m.el).onclick = () => m.close();
-    $('[data-ok]', m.el).onclick = () => {
+    const go = () => {
       const v = input ? $('#cfin', m.el).value.trim() : true;
-      if (input && input.required && !v) { toast('กรุณาระบุ' + input.label, 'bad'); return; }
+      if (input && input.required && !v) { uxMark($('#cfin', m.el), 'กรุณาระบุ' + input.label); $('#cfin', m.el).focus(); toast('กรุณาระบุ' + input.label, 'bad'); return; }
       m.el.remove(); res(v);
     };
+    if (hold) uxHold($('[data-ok]', m.el), go); else $('[data-ok]', m.el).onclick = go;
   });
 }
 /* field: {k,label,type,req,opts:[[v,l]],full,ph,hint,min,max,step,ro} */
@@ -1516,6 +1648,8 @@ function fieldHtml(f, v) {
   if (f.type === 'emp') return `<label class="${cls}">${esc(f.label)}<input class="inp" id="${id}" list="dl_${id}" value="${esc(val ? empOpt(val) : '')}" placeholder="พิมพ์รหัสหรือชื่อ" autocomplete="off" ${f.ro ? 'disabled' : ''}><datalist id="dl_${id}">${S.dir.filter(e => !f.activeOnly || ['ACTIVE', 'PROBATION'].includes(e.employee_status)).map(e => `<option value="${esc(empOpt(e.id))}">`).join('')}</datalist>${hint}</label>`;
   if (f.type === 'textarea') return `<label class="${cls}">${esc(f.label)}<textarea class="inp" id="${id}" placeholder="${esc(f.ph || '')}" ${f.ro ? 'readonly' : ''}>${esc(val)}</textarea>${hint}</label>`;
   if (f.type === 'file') return `<label class="${cls}">${esc(f.label)}<input class="inp" type="file" id="${id}" ${f.accept ? `accept="${f.accept}"` : ''} ${f.multiple ? 'multiple' : ''}>${hint}</label>`;
+  if (f.type === 'password') return `<label class="${cls}">${esc(f.label)}<span class="ux-pw"><input class="inp" id="${id}" type="password" autocomplete="new-password" ${f.meter ? 'data-meter' : ''} ${f.match ? `data-match="f_${f.match}"` : ''}><button type="button" class="ux-eye" aria-label="แสดงรหัสผ่าน" aria-pressed="false">${ic('eye')}</button></span>${f.meter ? uxMeterHtml() : ''}${hint}</label>`;
+  if (f.type === 'number' && !f.ro && !String(f.step || '').includes('.')) return `<label class="${cls}">${esc(f.label)}<span class="ux-stp"><button type="button" class="ux-sb" data-sd="-1" aria-label="ลดค่า ${esc(f.label)}">${ic('minus')}</button><input class="inp" id="${id}" type="number" inputmode="numeric" value="${esc(val)}" placeholder="${esc(f.ph || '')}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} ${f.step ? `step="${f.step}"` : ''}><button type="button" class="ux-sb" data-sd="1" aria-label="เพิ่มค่า ${esc(f.label)}">${ic('plus')}</button></span>${hint}</label>`;
   return `<label class="${cls}">${esc(f.label)}${f.list ? `<datalist id="dl_${id}">${f.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}<input class="inp" id="${id}" ${f.list ? `list="dl_${id}"` : ''} type="${f.type || 'text'}" value="${esc(val)}" placeholder="${esc(f.ph || '')}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} ${f.step ? `step="${f.step}"` : ''} ${f.ro ? 'readonly' : ''}>${hint}</label>`;
 }
 const empOpt = id => { const e = S.dirMap[id] || (S.ctx && S.ctx.employee.id === id ? S.ctx.employee : null); return e ? `${e.employee_code} · ${e.first_name} ${e.last_name || ''}`.trim() : ''; };
@@ -1529,10 +1663,10 @@ function readFields(root, fields) {
     if (f.type === 'check') v = el.checked;
     else if (f.type === 'checks') v = $$('input:checked', el).map(x => f.numeric ? Number(x.value) : x.value);
     else if (f.type === 'file') v = el.files;
-    else if (f.type === 'emp') { v = empFromOpt(el.value.trim()); if (v === undefined) throw new Error(`${f.label}: ไม่พบพนักงานที่เลือก`); }
+    else if (f.type === 'emp') { v = empFromOpt(el.value.trim()); if (v === undefined) { uxMark(el, 'ไม่พบพนักงานที่เลือก — เลือกจากรายการ'); throw new Error(`${f.label}: ไม่พบพนักงานที่เลือก`); } }
     else if (f.type === 'number') v = el.value === '' ? null : Number(el.value);
     else v = el.value.trim() === '' ? null : el.value.trim();
-    if (f.req && (v == null || v === '' || (Array.isArray(v) && !v.length) || (f.type === 'file' && !v.length))) throw new Error(`กรุณาระบุ ${f.label}`);
+    if (f.req && (v == null || v === '' || (Array.isArray(v) && !v.length) || (f.type === 'file' && !v.length))) { uxMark(el, `กรุณาระบุ ${f.label}`); throw new Error(`กรุณาระบุ ${f.label}`); }
     o[f.k] = v;
   }
   return o;
@@ -1545,7 +1679,8 @@ function formModal({ title, fields, values = {}, okText = 'บันทึก', 
     if (extraBtn) $('[data-extra]', m.el).onclick = () => extraBtn.fn(m);
     const ok = $('[data-ok]', m.el);
     ok.onclick = async () => {
-      let v; try { v = readFields(m.el, fields); } catch (e) { toast(e.message, 'bad'); return; }
+      let v; try { v = readFields(m.el, fields); } catch (e) { toast(e.message, 'bad'); uxBump(ok, 'ux-nope'); const iv = $('.ux-inv .inp, .ux-inv input', m.el); iv && iv.focus(); return; }
+      const mm = $('[data-match]', m.el); if (mm && mm.value !== ($('#' + mm.dataset.match, m.el) || {}).value) { uxMark(mm, 'รหัสผ่านไม่ตรงกัน'); mm.focus(); uxBump(ok, 'ux-nope'); return; }
       ok.disabled = true;
       try { const r = onSubmit ? await onSubmit(v, m) : v; if (r === false) { ok.disabled = false; return; } m.el.remove(); res(r ?? v); }
       catch (e) { console.error(e); toast(errMsg(e), 'bad'); ok.disabled = false; }
@@ -1554,6 +1689,278 @@ function formModal({ title, fields, values = {}, okText = 'บันทึก', 
     const first = $('input:not([type=checkbox]),select,textarea', m.el); first && setTimeout(() => first.focus(), 30);
   });
 }
+/* ===================== v1.22.0 MASTER UI/UX STANDARD V01 — micro-interactions กลางของทั้งแอป =====================
+   1 Press feedback · 2 Toggle · 3 Stepper · 4 Focus ring · 5 Inline validation · 6 Password meter · 7 Loading button + กันกดซ้ำ
+   8 Skeleton · 9 Optimistic + rollback · 10 Badge bump · 11 Copy · 12 Hold to confirm · 13 Undo toast · 14 Swipe · 15 Pull to refresh
+   ลดการเคลื่อนไหว: prefers-reduced-motion หรือ html[data-motion=reduce] (ตั้งที่หน้าข้อมูลของฉัน) · ธีม: localStorage sh-theme = auto/day/night (setTod) */
+IP.minus = IP.minus || '<path d="M5 12h14"/>';
+IP.copy = IP.copy || '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>';
+IP.eyeoff = IP.eyeoff || '<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.6 6.6A17 17 0 002 12s3.6 7 10 7a9.6 9.6 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>';
+IP.refresh = IP.refresh || '<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>';
+const UX = { lastBtn: null, lastAt: 0, pendAct: new Map(), refreshing: false, g: null, moved: false };
+try { if (localStorage.getItem('sh-motion') === 'reduce') document.documentElement.dataset.motion = 'reduce'; } catch (e) { }
+function uxReduced() { return document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function uxBuzz() { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } }
+function uxBump(el, c = 'ux-bump') { if (!el) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), 700); }
+
+/* 1 Press feedback — ยุบเล็กน้อย + สั่นเบาบนมือถือ */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn,button,a.tile,a.rtile,a.ritem,a.mitem,.nav,#bnav a,.gtabs button,.tab,.seg button'); if (!b || b.disabled) return;
+  UX.lastBtn = b; UX.lastAt = Date.now(); b.classList.add('ux-prs'); if (e.pointerType !== 'mouse' && (b.tagName === 'BUTTON' || b.classList.contains('btn'))) uxBuzz();
+  const up = () => { setTimeout(() => b.classList.remove('ux-prs'), 90); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); };
+  addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+}, { passive: true, capture: true });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,.btn'); if (b) { UX.lastBtn = b; UX.lastAt = Date.now(); } }, true);
+
+/* 7 Loading button + กันกดซ้ำ — ปุ่มที่ onclick คืน Promise จะขึ้นสปินเนอร์ (หลัง 220ms) และไม่รับคลิกซ้ำจนเสร็จ */
+function uxBusy(b, on) {
+  if (!b) return;
+  if (on) { b.__uxBusy = (b.__uxBusy || 0) + 1; clearTimeout(b.__uxT); clearTimeout(b.__uxS); b.__uxT = setTimeout(() => { if (b.__uxBusy) b.classList.add('ux-busy'); }, 220); b.__uxS = setTimeout(() => { b.__uxBusy = 0; b.classList.remove('ux-busy'); b.removeAttribute('aria-busy'); }, 90000); b.setAttribute('aria-busy', 'true'); }
+  else { b.__uxBusy = Math.max(0, (b.__uxBusy || 1) - 1); if (!b.__uxBusy) { clearTimeout(b.__uxT); clearTimeout(b.__uxS); b.classList.remove('ux-busy'); b.removeAttribute('aria-busy'); } }
+}
+(() => {
+  const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onclick'); if (!d || !d.set) return;
+  Object.defineProperty(HTMLElement.prototype, 'onclick', { configurable: true, enumerable: true,
+    get() { return this.__uxOn !== undefined ? this.__uxOn : d.get.call(this); },
+    set(fn) {
+      this.__uxOn = fn;
+      if (typeof fn !== 'function' || !(this.tagName === 'BUTTON' || this.classList.contains('btn'))) return d.set.call(this, fn);
+      const el = this;
+      d.set.call(this, function (ev) {
+        if (el.__uxBusy) { ev.preventDefault(); ev.stopImmediatePropagation(); uxBump(el, 'ux-nope'); return false; }
+        const r = fn.call(this, ev);
+        if (r && typeof r.then === 'function') { uxBusy(el, true); r.then(() => uxBusy(el, false), () => uxBusy(el, false)); }
+        return r;
+      });
+    } });
+})();
+
+/* 8 Skeleton loading */
+function uxSkel(n = 3, compact = false) {
+  const row = `<div class="ux-skc"><i class="ux-sk" style="width:44px;height:44px;border-radius:50%;flex:none"></i><span style="flex:1;display:grid;gap:8px"><i class="ux-sk" style="width:58%"></i><i class="ux-sk" style="width:86%;height:11px"></i></span></div>`;
+  return `<div class="ux-skel" role="status" aria-label="กำลังโหลด">${compact ? '' : '<i class="ux-sk" style="height:28px;width:44%;margin:4px 0 6px"></i>'}${row.repeat(n)}</div>`;
+}
+
+/* 5 Inline validation — ตรวจเมื่อออกจากช่องบังคับ แล้วตรวจสดเมื่อพิมพ์ */
+function uxBox(el) { return el && el.closest('label.f, div.f, .f'); }
+function uxMark(el, msg) {
+  const box = uxBox(el); if (!box) return; box.classList.remove('ux-ok'); box.classList.add('ux-inv');
+  let m = [...box.children].find(x => x.classList.contains('ux-msg')); if (!m) { m = document.createElement('span'); m.className = 'ux-msg'; m.setAttribute('role', 'alert'); box.appendChild(m); }
+  m.innerHTML = `${ic('alert')}<span></span>`; m.lastChild.textContent = msg; if (el.setAttribute) el.setAttribute('aria-invalid', 'true');
+}
+function uxClear(el, ok) {
+  const box = uxBox(el); if (!box) return; box.classList.remove('ux-inv'); [...box.children].filter(x => x.classList.contains('ux-msg')).forEach(x => x.remove());
+  el.removeAttribute && el.removeAttribute('aria-invalid'); if (ok) { box.classList.add('ux-ok'); clearTimeout(box.__uxOk); box.__uxOk = setTimeout(() => box.classList.remove('ux-ok'), 1800); }
+}
+function uxLbl(box) { return [...box.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); }
+document.addEventListener('focusout', e => {
+  const el = e.target; if (!el.matches || !el.matches('input.inp,select.inp,textarea.inp')) return;
+  if (el.type === 'file' || el.readOnly || el.disabled) return;
+  if (el.dataset.match && el.value) return uxMatch(el, true);
+  const box = el.closest('.f.req'); if (!box) return;
+  if (!String(el.value).trim()) { const rt = e.relatedTarget; if (rt && rt.closest && rt.closest('[data-c],[data-x]')) return; uxMark(el, 'กรุณาระบุ ' + uxLbl(box)); }
+}, true);
+const uxLive = e => {
+  const el = e.target; if (!el.matches || !el.matches('.inp')) return;
+  if (el.hasAttribute('data-meter')) uxMeter(el);
+  if (el.dataset.match) uxMatch(el);
+  else { const mt = el.id && document.querySelector(`[data-match="${el.id}"]`); if (mt && mt.value) uxMatch(mt); }
+  const box = uxBox(el); if (box && box.classList.contains('ux-inv') && !el.dataset.match && String(el.value).trim()) uxClear(el, true);
+};
+document.addEventListener('input', uxLive, true); document.addEventListener('change', uxLive, true);
+
+/* 6 Password strength meter + ยืนยันรหัสผ่านตรงกัน + ปุ่มแสดง/ซ่อน */
+const UX_PW = [['len', 'อย่างน้อย 8 ตัวอักษร', v => v.length >= 8], ['case', 'มีตัวพิมพ์เล็กและพิมพ์ใหญ่', v => /[a-z]/.test(v) && /[A-Z]/.test(v)], ['num', 'มีตัวเลข', v => /\d/.test(v)], ['sym', 'มีสัญลักษณ์ เช่น ! @ #', v => /[^A-Za-z0-9\s]/.test(v)], ['emp', 'ไม่ใช่รหัสพนักงานของตนเอง', v => { let c = ''; try { c = String(me().employee_code || ''); } catch (e) { } return !!v && (!c || !v.toUpperCase().includes(c.toUpperCase())); }]];
+const UX_PWL = ['ยังไม่ได้กรอก', 'อ่อนมาก', 'พอใช้', 'ดี', 'แข็งแรง'];
+function uxMeterHtml() { return `<span class="ux-meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ux-ml" aria-live="polite">ความปลอดภัย: ${UX_PWL[0]}</span><span class="ux-rules">${UX_PW.map(r => `<span data-r="${r[0]}">${ic('check')}${r[1]}</span>`).join('')}</span>`; }
+function uxPwScore(v) { if (!v) return 0; const ok = UX_PW.map(r => r[2](v)); if (!ok[4]) return 1; let s = ok.slice(0, 4).filter(Boolean).length; if (!ok[0]) s = Math.min(s, 1); return Math.max(1, s); }
+function uxMeter(el) {
+  const box = uxBox(el); if (!box) return; const v = el.value, sc = uxPwScore(v), m = $('.ux-meter', box), l = $('.ux-ml', box);
+  if (m) m.dataset.s = sc; if (l) { const t = 'ความปลอดภัย: ' + UX_PWL[sc]; if (l.textContent !== t) { l.textContent = t; if (sc) uxBump(l); } }
+  UX_PW.forEach(r => { const x = $(`[data-r="${r[0]}"]`, box); if (x) x.classList.toggle('ok', r[2](v)); });
+}
+function uxMatch(el, force) {
+  const src = document.getElementById(el.dataset.match); if (!src) return;
+  if (!el.value) { uxClear(el); return; }
+  if (el.value === src.value) uxClear(el, true);
+  else if (force || el.value.length >= src.value.length) uxMark(el, 'รหัสผ่านไม่ตรงกัน');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ux-eye'); if (!b) return; e.preventDefault();
+  const i = b.parentElement.querySelector('input'); const show = i.type === 'password'; i.type = show ? 'text' : 'password';
+  b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'); b.innerHTML = ic(show ? 'eyeoff' : 'eye'); i.focus();
+});
+
+/* 3 Quantity stepper — ช่องตัวเลขจำนวนเต็มทุกฟอร์ม · กดค้างเพิ่ม/ลดต่อเนื่อง · ชนขอบสั่นเตือน */
+function uxStep(inp, d) {
+  if (inp.readOnly || inp.disabled) return false;
+  const st = Number(inp.step) || 1, mn = inp.min === '' ? -Infinity : Number(inp.min), mx = inp.max === '' ? Infinity : Number(inp.max);
+  const nv = inp.value === '' ? (isFinite(mn) ? mn : 0) : Math.round((Number(inp.value) + d * st) * 1e6) / 1e6;
+  if (nv < mn || nv > mx) { uxBump(inp.closest('.ux-stp'), 'ux-nope'); uxMark(inp, nv < mn ? `ค่าต่ำสุดคือ ${mn}` : `ค่าสูงสุดคือ ${mx}`); setTimeout(() => uxClear(inp), 1800); uxBuzz(); return false; }
+  inp.value = nv; uxBump(inp); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); return true;
+}
+let uxRep = 0; const uxStop = () => { clearTimeout(uxRep); clearInterval(uxRep); };
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.ux-sb'); if (!b || e.button) return; e.preventDefault();
+  const inp = b.parentElement.querySelector('input'), d = Number(b.dataset.sd); if (!uxStep(inp, d)) return;
+  uxStop(); uxRep = setTimeout(() => { uxRep = setInterval(() => { if (!uxStep(inp, d)) uxStop(); }, 90); }, 420);
+  const up = () => { uxStop(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
+document.addEventListener('click', e => { const b = e.target.closest('.ux-sb'); if (!b) return; e.preventDefault(); if (e.detail === 0) uxStep(b.parentElement.querySelector('input'), Number(b.dataset.sd)); });
+
+/* 2 + 9 Toggle switch แบบ optimistic — เปลี่ยนทันที บันทึกไม่สำเร็จคืนค่าเดิม */
+function uxOptSwitch(cb, save, okMsg) {
+  if (!cb) return;
+  cb.onchange = async () => {
+    if (cb.__uxW) { cb.checked = !cb.checked; return; }
+    const v = cb.checked; cb.__uxW = 1; cb.classList.add('ux-wait'); cb.setAttribute('aria-busy', 'true');
+    try { await save(v); toast(okMsg(v), 'good'); }
+    catch (e) { console.error(e); cb.checked = !v; uxBump(cb, 'ux-nope'); toast('บันทึกไม่สำเร็จ — คืนค่าเดิมแล้ว: ' + errMsg(e), 'bad'); }
+    finally { cb.__uxW = 0; cb.classList.remove('ux-wait'); cb.removeAttribute('aria-busy'); }
+  };
+}
+/* ธีม สว่าง/มืด — อัตโนมัติตามเวลา หรือเลือกเอง (จำในเครื่อง) */
+function uxThemeBind(seg) {
+  if (!seg) return; const L = ['auto', 'day', 'night'];
+  const paint = () => { let t = 'auto'; try { t = localStorage.getItem('sh-theme') || 'auto'; } catch (e) { } if (!L.includes(t)) t = 'auto';
+    $('.ux-ind', seg).style.transform = `translateX(${L.indexOf(t) * 100}%)`; $$('button', seg).forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); };
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('sh-theme', b.dataset.t); } catch (x) { } setTod(); paint(); };
+  paint();
+}
+
+/* 10 Badge bump — ตัวเลขแจ้งเตือน/รออนุมัติเด้งเมื่อค่าเปลี่ยน */
+const uxRenderNav0 = renderNav;
+renderNav = function () {
+  const old = {}; $$('#nav .cnt, #bnav .cnt').forEach(x => { old[(x.closest('#bnav') ? 'b' : 'n') + x.parentElement.getAttribute('href')] = x.textContent; });
+  uxRenderNav0.apply(this, arguments);
+  if (UX.navInit) $$('#nav .cnt, #bnav .cnt').forEach(x => { if (old[(x.closest('#bnav') ? 'b' : 'n') + x.parentElement.getAttribute('href')] !== x.textContent) uxBump(x); });
+  UX.navInit = true;
+};
+function uxSetDots() { ['#ndot', '#ndot2'].forEach(sel => { const d = $(sel); if (!d) return; const t = S.unread > 99 ? '99+' : String(S.unread || 0); if (d.textContent !== t && S.unread) uxBump(d); d.textContent = t; d.classList.toggle('hidden', !S.unread); }); }
+const uxRefresh0 = refreshCounters;
+refreshCounters = async function () {
+  const o = ['#ndot', '#ndot2'].map(sel => { const d = $(sel); return d ? d.textContent : null; });
+  const r = await uxRefresh0.apply(this, arguments);
+  ['#ndot', '#ndot2'].forEach((sel, i) => { const d = $(sel); if (d && o[i] !== null && d.textContent !== o[i] && !d.classList.contains('hidden')) uxBump(d); });
+  return r;
+};
+/* 9 + 13 อ่านการแจ้งเตือนทั้งหมด: optimistic + เลิกทำ + คืนค่าเมื่อผิดพลาด */
+function uxReadAll(d, rows) {
+  const ids = rows.filter(n => !n.read_at).map(n => n.id); if (!ids.length) { toast('อ่านครบทุกรายการแล้ว'); return; }
+  const old = S.unread; S.unread = Math.max(0, (old || 0) - ids.length); uxSetDots(); renderNav();
+  $$('.it.unread', d).forEach(x => x.classList.remove('unread')); const now = new Date().toISOString();
+  q(sb.from('notifications').update({ read_at: now }).in('id', ids)).then(() => {
+    rows.forEach(n => { if (ids.includes(n.id)) n.read_at = now; });
+    toast(`ทำเครื่องหมายอ่านแล้ว ${ids.length} รายการ`, 'good', { undo: async () => {
+      S.unread = old; uxSetDots(); renderNav(); $$('.it', d).forEach(x => { if (ids.includes(x.dataset.id)) x.classList.add('unread'); });
+      try { await q(sb.from('notifications').update({ read_at: null }).in('id', ids)); rows.forEach(n => { if (ids.includes(n.id)) n.read_at = null; }); } catch (e) { toast('เลิกทำไม่สำเร็จ: ' + errMsg(e), 'bad'); }
+      refreshCounters(); } });
+  }).catch(e => {
+    S.unread = old; uxSetDots(); renderNav(); $$('.it', d).forEach(x => { if (ids.includes(x.dataset.id)) x.classList.add('unread'); });
+    uxBump($('#nall', d), 'ux-nope'); toast('ทำเครื่องหมายไม่สำเร็จ — คืนค่าเดิมแล้ว: ' + errMsg(e), 'bad', { action: { label: 'ลองอีกครั้ง', fn: () => { const b = $('#nall', d); if (b && document.contains(b)) b.click(); } } });
+  });
+}
+
+/* 11 Copy feedback — ทุกปุ่มที่คัดลอกข้อความจะขึ้น "คัดลอกแล้ว" */
+function uxCopied(b, ok) {
+  if (!b || b.__uxCp) return; b.__uxCp = 1; if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.classList.add(ok ? 'ux-copied' : 'ux-nope');
+  const l = document.createElement('span'); l.className = 'ux-cpl'; l.setAttribute('role', 'status'); l.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; b.appendChild(l);
+  setTimeout(() => { b.classList.remove('ux-copied', 'ux-nope'); l.remove(); b.__uxCp = 0; }, 1600);
+}
+async function uxCopy(text, btn) {
+  let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const a = document.createElement('textarea'); a.value = text; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (x) { } a.remove(); }
+  if (btn) uxCopied(btn, ok); else toast(ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้', ok ? 'good' : 'bad'); return ok;
+}
+try { const cbd = navigator.clipboard; if (cbd && cbd.writeText) { const w = cbd.writeText.bind(cbd); cbd.writeText = t => w(t).then(r => { const b = UX.lastBtn; if (b && Date.now() - UX.lastAt < 2500 && document.contains(b) && !b.hasAttribute('data-copy')) uxCopied(b, true); return r; }); } } catch (e) { }
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; e.preventDefault(); e.stopPropagation(); uxCopy(b.dataset.copy, b); });
+
+/* 12 Hold to confirm — กดค้าง 1.5 วินาที (เมาส์/นิ้ว/Space/Enter) ปล่อยก่อนยกเลิก */
+function uxHold(btn, go, ms = 1500) {
+  btn.classList.add('ux-hold'); btn.insertAdjacentHTML('afterbegin', '<span class="ux-fill" aria-hidden="true"></span>');
+  let t0 = 0, raf = 0, st = 'idle';
+  const hint = () => { const m = btn.closest('.modal'); return m && $('.ux-hh', m); };
+  const reset = () => { st = 'idle'; btn.classList.remove('ux-holding'); btn.classList.add('ux-rel'); btn.style.setProperty('--p', 0); };
+  const step = () => { const p = Math.min(1, (performance.now() - t0) / ms); btn.style.setProperty('--p', p);
+    if (p >= 1) { st = 'done'; btn.classList.remove('ux-holding'); uxBuzz(); go(); setTimeout(() => { if (document.contains(btn)) reset(); }, 500); return; }
+    raf = requestAnimationFrame(step); };
+  const begin = () => { if (st !== 'idle' || btn.disabled) return; st = 'hold'; btn.classList.remove('ux-rel'); btn.classList.add('ux-holding'); t0 = performance.now(); raf = requestAnimationFrame(step); };
+  const cancel = () => { if (st !== 'hold') return; cancelAnimationFrame(raf); reset(); const h = hint(); if (h) { h.textContent = 'ปล่อยเร็วไป — กดค้างจนแถบเต็มเพื่อยืนยัน'; uxBump(h, 'ux-nope'); } };
+  btn.addEventListener('pointerdown', e => { if (e.button) return; try { btn.setPointerCapture(e.pointerId); } catch (x) { } begin(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => btn.addEventListener(ev, cancel));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) begin(); } });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+  btn.addEventListener('blur', cancel); btn.addEventListener('click', e => e.preventDefault());
+}
+
+/* 14 Swipe actions — รายการ "รอฉันอนุมัติ": ปัดขวา = อนุมัติ/รับทราบ (เลิกทำได้ 5 วินาที ก่อนส่งจริง) · ปัดซ้าย = เปิดเอกสาร (ส่งกลับ/ไม่อนุมัติต้องระบุเหตุผล) */
+function uxSwRow(d, x, inner) {
+  const ack = /รับทราบ/.test(x.step_name || '');
+  return `<div class="ux-swr" data-doc="${esc(d.id)}" data-step="${Number(x.current_step) || 0}" data-no="${esc(d.document_no || '')}" data-ack="${ack ? 1 : 0}"><div class="ux-sa ok" aria-hidden="true">${ic('check')}<span>${ack ? 'รับทราบ' : 'อนุมัติ'}</span></div><div class="ux-sa go" aria-hidden="true"><span>เปิดดู</span>${ic('chev')}</div><div class="ux-swf">${inner}</div></div>`;
+}
+function uxSwipeHint(root) { const r = $('.ux-swr', root); if (!r || !matchMedia('(pointer:coarse)').matches) return; r.closest('.card').querySelector('h3').insertAdjacentHTML('afterend', '<div class="ux-swhint">ปัดขวาเพื่ออนุมัติ · ปัดซ้ายเพื่อเปิดดู ส่งกลับ หรือไม่อนุมัติ</div>'); }
+const uxThr = row => Math.min(120, row.offsetWidth * .32);
+function uxPendBadge(row, dlt) { const c = row.closest('.card'); const bd = c && $('h3 .badge', c); if (bd) { bd.textContent = Math.max(0, (Number(bd.textContent) || 0) + dlt); uxBump(bd); } }
+function uxApproveRow(row) {
+  const id = row.dataset.doc, step = Number(row.dataset.step), no = row.dataset.no || 'เอกสาร', word = row.dataset.ack === '1' ? 'รับทราบ' : 'อนุมัติ', f = $('.ux-swf', row);
+  if (UX.pendAct.has(id) || row.classList.contains('ux-gone')) return;
+  row.classList.remove('ux-err'); row.classList.add('ux-r'); f.style.transform = `translateX(${row.offsetWidth}px)`;
+  setTimeout(() => { row.style.height = row.offsetHeight + 'px'; void row.offsetWidth; row.classList.add('ux-gone'); }, uxReduced() ? 0 : 180);
+  S.pendingCount = Math.max(0, (S.pendingCount || 0) - 1); renderNav(); uxPendBadge(row, -1); uxBuzz();
+  const restore = () => { row.classList.remove('ux-gone', 'ux-r', 'ux-l', 'ux-arm'); row.style.height = ''; f.style.transform = ''; S.pendingCount = (S.pendingCount || 0) + 1; renderNav(); uxPendBadge(row, 1); };
+  const commit = async () => {
+    if (!UX.pendAct.has(id)) return; UX.pendAct.delete(id);
+    try { await rpc('doc_act', { p_doc: id, p_action: 'APPROVE', p_comment: null, p_step: step }); refreshCounters(); }
+    catch (e) { console.error(e); if (document.contains(row)) { restore(); row.classList.add('ux-err'); uxBump(row, 'ux-nope'); } else refreshCounters();
+      toast(`${word} ${no} ไม่สำเร็จ — คืนรายการให้แล้ว: ${errMsg(e)}`, 'bad', { action: { label: 'เปิดเอกสาร', fn: () => { location.hash = '#/approve/' + id; } } }); }
+  };
+  UX.pendAct.set(id, commit);
+  toast(`${word} ${no} แล้ว`, 'good', { undo: () => { UX.pendAct.delete(id); restore(); toast(`เลิกทำแล้ว — ${no} กลับไปรอ${word}`, '', { ms: 2600 }); }, onDone: why => { if (why !== 'undo') commit(); } });
+}
+const uxFlush = () => { [...UX.pendAct.values()].forEach(fn => fn()); };
+addEventListener('pagehide', uxFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) uxFlush(); });
+
+/* 15 Pull to refresh — มือถือ ดึงหน้าลงจากบนสุด 70px แล้วปล่อย = โหลดหน้านี้ใหม่ */
+function uxPtrEl() { let p = $('#uxptr'); if (!p) { p = document.createElement('div'); p.id = 'uxptr'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = `<span>${ic('refresh')}</span><span>ดึงลงเพื่อรีเฟรช</span>`; document.body.appendChild(p); } return p; }
+function uxPtrReset() { const p = uxPtrEl(); p.style.transition = 'transform .3s, opacity .3s'; p.style.transform = 'translate(-50%,-90px)'; p.style.opacity = 0; p.classList.remove('ux-arm', 'ux-spin'); p.lastChild.textContent = 'ดึงลงเพื่อรีเฟรช'; }
+const uxPtrOk = () => innerWidth < 700 && S.ctx && document.querySelector('.shell') && !document.querySelector('.ov,.drop') && !busy() && !UX.refreshing;
+function uxGStart(x, y, target, mouse) {
+  UX.moved = false; const row = target.closest && target.closest('.ux-swr');
+  UX.g = { x0: x, y0: y, row: row && !row.classList.contains('ux-gone') ? row : null, ax: null, dx: 0, dy: 0, top: !mouse && window.scrollY <= 0 && uxPtrOk(), arm: false };
+}
+function uxGMove(x, y, e) {
+  const s = UX.g; if (!s) return; s.dx = x - s.x0; s.dy = y - s.y0; const ax = Math.abs(s.dx), ay = Math.abs(s.dy);
+  if (!s.ax) {
+    if (ax < 8 && ay < 8) { if (e.cancelable && ((ax > ay && s.row) || (s.dy > 0 && s.top))) e.preventDefault(); return; }
+    s.ax = ax > ay ? 'x' : 'y'; if ((s.ax === 'x' && !s.row) || (s.ax === 'y' && !(s.dy > 0 && s.top))) { UX.g = null; return; }
+  }
+  if (e.cancelable) e.preventDefault(); UX.moved = true;
+  if (s.ax === 'x') { const f = $('.ux-swf', s.row); f.style.transition = 'none'; f.style.transform = `translateX(${s.dx}px)`; s.row.classList.toggle('ux-r', s.dx > 0); s.row.classList.toggle('ux-l', s.dx < 0);
+    const arm = ax > uxThr(s.row); if (arm !== s.arm) { s.arm = arm; s.row.classList.toggle('ux-arm', arm); if (arm) uxBuzz(); } }
+  else { const d = Math.min(120, s.dy * .5), arm = d > 70, p = uxPtrEl(); p.style.transition = 'none'; p.style.opacity = Math.min(1, d / 45); p.style.transform = `translate(-50%,${d - 60}px)`; p.firstChild.style.transform = `rotate(${d * 3}deg)`;
+    if (arm !== s.arm) { s.arm = arm; p.classList.toggle('ux-arm', arm); p.lastChild.textContent = arm ? 'ปล่อยเพื่อรีเฟรช' : 'ดึงลงเพื่อรีเฟรช'; if (arm) uxBuzz(); } }
+}
+async function uxGEnd() {
+  const s = UX.g; UX.g = null; setTimeout(() => { UX.moved = false; }, 60); if (!s || !s.ax) return;
+  if (s.ax === 'x') { const f = $('.ux-swf', s.row); f.style.transition = '';
+    if (s.arm && s.dx > 0) uxApproveRow(s.row);
+    else { f.style.transform = ''; s.row.classList.remove('ux-r', 'ux-l', 'ux-arm'); if (s.arm) { const a = $('a.ritem', s.row); if (a) location.hash = a.getAttribute('href'); } } }
+  else { const p = uxPtrEl();
+    if (s.arm && !UX.refreshing) { UX.refreshing = true; p.style.transition = 'transform .2s'; p.style.transform = 'translate(-50%,0)'; p.classList.add('ux-spin'); p.lastChild.textContent = 'กำลังรีเฟรช…';
+      try { await Promise.all([route(), refreshCounters()]); } catch (e) { toast('รีเฟรชไม่สำเร็จ: ' + errMsg(e), 'bad'); } UX.refreshing = false; }
+    uxPtrReset(); }
+}
+document.addEventListener('touchstart', e => { if (e.touches.length !== 1) { UX.g = null; return; } const t = e.touches[0]; uxGStart(t.clientX, t.clientY, e.target); }, { passive: true });
+document.addEventListener('touchmove', e => { if (UX.g) uxGMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+document.addEventListener('touchend', () => uxGEnd()); document.addEventListener('touchcancel', () => { const s = UX.g; if (s) { s.arm = false; uxGEnd(); } });
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button || !e.target.closest('.ux-swr')) return; uxGStart(e.clientX, e.clientY, e.target, true);
+  const mv = ev => uxGMove(ev.clientX, ev.clientY, ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); uxGEnd(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+document.addEventListener('click', e => { if (UX.moved && e.target.closest && e.target.closest('.ux-swr')) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.ux-swr')) e.preventDefault(); });
 /* table: cols [{k,label,fmt(row),cls,num}] */
 function table(rows, cols, { click, empty = 'ไม่มีข้อมูล', acts } = {}) {
   if (!rows || !rows.length) return `<div class="empty">${ic('file')}<div>${esc(empty)}</div></div>`;
@@ -1561,7 +1968,7 @@ function table(rows, cols, { click, empty = 'ไม่มีข้อมูล',
     `<tr ${click ? `class="click" data-i="${i}"` : ''}>${cols.map(c => `<td class="${c.num ? 'num' : ''} ${c.cls || ''}">${c.fmt ? c.fmt(r) : esc(r[c.k] ?? '–')}</td>`).join('')}${acts ? `<td class="acts">${acts(r, i)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 }
 function bindRows(el, rows, fn) { on(el, 'click', 'tr.click', (e, tr) => { if (e.target.closest('button,a,input')) return; fn(rows[+tr.dataset.i]); }); }
-const loading = el => { el.innerHTML = '<div class="spin"></div>'; };
+const loading = el => { el.innerHTML = uxSkel(); };
 const emptyBox = (t, i = 'file') => `<div class="empty">${ic(i)}<div>${esc(t)}</div></div>`;
 function tabs(el, list, active, onChange) {
   el.innerHTML = list.map(([k, l]) => `<button class="tab ${k === active ? 'on' : ''}" data-t="${k}">${esc(l)}</button>`).join('');
@@ -1821,7 +2228,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.21.19</div>
+      <div class="sbver">Smart Terminal HR<br>v1.22.0</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -1874,13 +2281,13 @@ async function refreshCounters() {
 async function openNotif(btn) {
   const host = btn.parentElement; const ex = $('.drop', host); if (ex) { ex.remove(); return; }
   $$('.drop').forEach(x => x.remove());
-  const d = document.createElement('div'); d.className = 'drop'; d.innerHTML = '<div class="spin"></div>'; host.appendChild(d);
+  const d = document.createElement('div'); d.className = 'drop'; d.innerHTML = uxSkel(3, true); host.appendChild(d);
   const close = ev => { if (!d.contains(ev.target) && !btn.contains(ev.target)) { d.remove(); document.removeEventListener('mousedown', close); } };
   setTimeout(() => document.addEventListener('mousedown', close), 0);
   const rows = await q(sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(40));
   d.innerHTML = `<div class="row" style="padding:10px 14px;border-bottom:1px solid var(--line)"><b>การแจ้งเตือน</b><span class="grow"></span><button class="btn sm ghost" id="nall">อ่านทั้งหมด</button></div><div style="overflow:auto">${rows.length ? rows.map(n =>
     `<div class="it ${n.read_at ? '' : 'unread'}" data-id="${n.id}" data-ref="${esc(n.reference_type || '')}" data-rid="${esc(n.reference_id || '')}" data-nt="${esc(n.notification_type || '')}">${ic(/^GAME/.test(n.notification_type) ? 'game' : (n.notification_type === 'PAYSLIP' || /^PAY_CHECK/.test(n.notification_type)) ? 'money' : n.reference_type === 'task' ? 'tasks' : n.notification_type === 'APPROVAL_PENDING' ? 'approve' : 'bell')}<div class="grow"><div style="font-weight:500">${esc(n.title)}</div><div class="small muted">${esc(n.message || '')}</div><div class="tiny muted">${fDT(n.created_at)}</div></div></div>`).join('') : emptyBox('ไม่มีการแจ้งเตือน', 'bell')}</div>`;
-  $('#nall', d).onclick = async () => { await q(sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null)); d.remove(); refreshCounters(); };
+  $('#nall', d).onclick = () => uxReadAll(d, rows);
   on(d, 'click', '.it', async (e, it) => {
     await sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', it.dataset.id);
     d.remove(); refreshCounters();
@@ -1897,7 +2304,7 @@ async function openNotif(btn) {
 
 /* ===================== ROUTER ===================== */
 /* v1.11 ฉากภาพประกอบมือถือ: เช้า (06:00–16:59 เวลาไทย) / กลางคืน — อัปเดตทุก 5 นาที */
-function setTod() { let h = 12; try { h = Number(new Date().toLocaleString('en-US', { timeZone: CFG.tz, hour: 'numeric', hour12: false })) % 24; } catch (e) { } document.documentElement.dataset.tod = h >= 6 && h < 17 ? 'day' : 'night'; try { const n = Math.floor(Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: CFG.tz })) / 864e5); const D = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'], N = ['n1', 'n2', 'n3']; const st = document.documentElement.style; st.setProperty('--scene-d', `url(bg-${D[n % D.length]}.jpg?v=2)`); st.setProperty('--scene-n', `url(bg-${N[n % N.length]}.jpg?v=2)`); } catch (e) { } let w = ''; try { w = new Date().toLocaleDateString('en-US', { timeZone: CFG.tz, weekday: 'short' }).slice(0, 3).toLowerCase(); } catch (e) { } if (/^(sun|mon|tue|wed|thu|fri|sat)$/.test(w)) document.documentElement.dataset.wd = w; }
+function setTod() { let h = 12; try { h = Number(new Date().toLocaleString('en-US', { timeZone: CFG.tz, hour: 'numeric', hour12: false })) % 24; } catch (e) { } document.documentElement.dataset.tod = h >= 6 && h < 17 ? 'day' : 'night'; try { const o = localStorage.getItem('sh-theme'); if (o === 'day' || o === 'night') document.documentElement.dataset.tod = o; } catch (e) { } try { const n = Math.floor(Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: CFG.tz })) / 864e5); const D = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'], N = ['n1', 'n2', 'n3']; const st = document.documentElement.style; st.setProperty('--scene-d', `url(bg-${D[n % D.length]}.jpg?v=2)`); st.setProperty('--scene-n', `url(bg-${N[n % N.length]}.jpg?v=2)`); } catch (e) { } let w = ''; try { w = new Date().toLocaleDateString('en-US', { timeZone: CFG.tz, weekday: 'short' }).slice(0, 3).toLowerCase(); } catch (e) { } if (/^(sun|mon|tue|wed|thu|fri|sat)$/.test(w)) document.documentElement.dataset.wd = w; }
 setInterval(setTod, 300000);
 /* ===== v1.17.11 รีเฟรชอัตโนมัติ =====
    1) อัปเดตแอปเอง: ตรวจเวอร์ชันบนเซิร์ฟเวอร์ทุก 3 นาที และเมื่อกลับมาเปิดแอป — ถ้ามีเวอร์ชันใหม่จะโหลดใหม่ทันทีเมื่อไม่ได้กรอกข้อมูลค้างอยู่
@@ -2150,27 +2557,30 @@ PAGES.profile = async el => {
   el.innerHTML = pageHead('ข้อมูลของฉัน', '', '', 'user') + `
   <div class="hero prof"><div class="hi">${avatar(e, 'lg')}<div class="grow" style="min-width:0">
     <div class="nm" style="font-size:22px;font-weight:600">${esc((e.title_th || '') + e.first_name + ' ' + (e.last_name || ''))}</div>
-    <div class="code" style="font-size:17px">รหัสพนักงาน : ${esc(e.employee_code)}</div>
+    <div class="code" style="font-size:17px">รหัสพนักงาน : ${esc(e.employee_code)} <button type="button" class="btn sm ghost icon ux-cpb" data-copy="${esc(e.employee_code)}" aria-label="คัดลอกรหัสพนักงาน">${ic('copy')}</button></div>
     <div class="pline">${ic('brief')} ${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', ') || '–')}</div>
     <div class="pline">${ic('org')} ${esc(e.department_name || '–')}</div>
     <div class="pline">${ic('pin')} ${esc(e.branch_name || '–')}</div><span class="badge b-good pstat">● ${esc((EMP_STATUS[e.employee_status] || ['ปฏิบัติงาน'])[0])}</span></div></div></div>
-  ${sys ? '' : '<div id="porg" style="margin-top:14px"><div class="card"><div class="spin"></div></div></div>'}
+  ${sys ? '' : `<div id="porg" style="margin-top:14px"><div class="card">${uxSkel(2, true)}</div></div>`}
   <div class="card mlist" style="margin-top:14px">${menuShown.map(([i, t, d, h]) => `<a class="mitem ${h ? '' : 'dis'}" ${h ? `href="${h}"` : ''}><span class="mi">${ic(i)}</span><span class="grow"><b>${t}</b><span>${d}</span></span>${ic('chev')}</a>`).join('')}</div>
   <div class="card mlist" style="margin-top:14px">
     <a class="mitem" id="pphoto"><span class="mi">${ic('up')}</span><span class="grow"><b>เปลี่ยนรูปโปรไฟล์</b><span>ถ่ายรูปด้วยกล้อง หรือเลือกรูปจากเครื่อง</span></span>${ic('chev')}</a>
     <a class="mitem" id="ppw"><span class="mi">${ic('key')}</span><span class="grow"><b>เปลี่ยนรหัสผ่าน</b><span>อย่างน้อย 8 ตัวอักษร</span></span>${ic('chev')}</a>
     ${simple ? '' : `<a class="mitem" href="#/tasks"><span class="mi">${ic('tasks')}</span><span class="grow"><b>สิ่งที่ต้องทำ</b><span>งานที่ได้รับมอบหมาย</span></span>${ic('chev')}</a>
     <a class="mitem" href="#/reports"><span class="mi">${ic('report')}</span><span class="grow"><b>รายงาน</b><span>ตามสิทธิ์ของท่าน</span></span>${ic('chev')}</a>`}
-    ${sys ? '' : `<label class="mitem" style="cursor:pointer"><span class="mi">${ic('bot')}</span><span class="grow"><b>ข้อความแซวจาก HR Agent</b><span>เปิด = ข้อความขี้เล่นหลังสแกนเข้างาน · ปิด = ข้อความกลาง</span></span><input type="checkbox" id="pplay" style="width:22px;height:22px" aria-label="รับข้อความแซวจาก HR Agent"></label>`}
+    ${sys ? '' : `<label class="mitem" style="cursor:pointer"><span class="mi">${ic('bot')}</span><span class="grow"><b>ข้อความแซวจาก HR Agent</b><span>เปิด = ข้อความขี้เล่นหลังสแกนเข้างาน · ปิด = ข้อความกลาง</span></span><input type="checkbox" class="ux-sw" id="pplay" aria-label="รับข้อความแซวจาก HR Agent"></label>`}
+    <div class="mitem" style="cursor:default"><span class="mi">${ic('sun')}</span><span class="grow"><b>รูปแบบการแสดงผล</b><span>อัตโนมัติ = กลางวัน 06:00–16:59 น. · กลางคืนหลังจากนั้น</span><span class="ux-seg" id="ptheme" role="group" aria-label="รูปแบบการแสดงผล"><i class="ux-ind" aria-hidden="true"></i><button type="button" data-t="auto">อัตโนมัติ</button><button type="button" data-t="day">${ic('sun')}สว่าง</button><button type="button" data-t="night">${ic('moon')}มืด</button></span></span></div>
+    <label class="mitem" style="cursor:pointer"><span class="mi">${ic('eye')}</span><span class="grow"><b>ลดการเคลื่อนไหว</b><span>ปิดแอนิเมชันทั้งหมดในเครื่องนี้</span></span><input type="checkbox" class="ux-sw" id="pmotion" aria-label="ลดการเคลื่อนไหว"></label>
     <div class="mitem" style="cursor:default"><span class="mi">${ic('shield')}</span><span class="grow"><b>สิทธิ์ในระบบ</b><span>${roles || '–'}${e.supervisor_name ? ' · หัวหน้า: ' + esc(e.supervisor_name) : ''}</span></span></div>
     <a class="mitem bad" data-act="logout"><span class="mi">${ic('logout')}</span><span class="grow"><b>ออกจากระบบ</b></span></a></div>`;
-  $('#ppw').onclick = () => formModal({ title: 'เปลี่ยนรหัสผ่าน', fields: [{ k: 'p1', label: 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)', type: 'password', req: true, full: true }, { k: 'p2', label: 'ยืนยันรหัสผ่านใหม่', type: 'password', req: true, full: true }],
+  $('#ppw').onclick = () => formModal({ title: 'เปลี่ยนรหัสผ่าน', fields: [{ k: 'p1', label: 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)', type: 'password', req: true, full: true, meter: true }, { k: 'p2', label: 'ยืนยันรหัสผ่านใหม่', type: 'password', req: true, full: true, match: 'p1' }],
     onSubmit: async v => { if (v.p1.length < 8) throw new Error('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'); if (v.p1 !== v.p2) throw new Error('รหัสผ่านไม่ตรงกัน'); const r = await sb.auth.updateUser({ password: v.p1, data: { weak_password: false } }); if (r.error) throw r.error; toast('เปลี่ยนรหัสผ่านแล้ว', 'good'); } });
   /* v1.18.2 รูปโปรไฟล์: ทุกบัญชีรวมบัญชีระบบ (admin) · ถ่ายรูปด้วยกล้องมือถือ (กล้องหน้า) หรือเลือกจากคลังรูป → ครอปวงกลม → อัปโหลด */
   $('#pphoto').onclick = () => pickProfilePhoto(e);
   $$('.mitem.dis', el).forEach(x => x.onclick = () => toast('บัญชีระบบ (admin) ไม่มีข้อมูลพนักงาน'));
   if ($('#pplay')) { const cb = $('#pplay'); q(sb.from('employees').select('agent_playful').eq('id', e.id).maybeSingle()).then(r => { cb.checked = !r || r.agent_playful !== false; }).catch(() => { cb.checked = true; });
-    cb.onchange = () => guard(() => rpc('hr_agent_set_playful', { p_on: cb.checked }), cb.checked ? 'เปิดข้อความแซวจาก HR Agent แล้ว' : 'ปิดแล้ว — HR Agent จะแสดงข้อความกลาง'); }
+    uxOptSwitch(cb, v => rpc('hr_agent_set_playful', { p_on: v }), v => v ? 'เปิดข้อความแซวจาก HR Agent แล้ว' : 'ปิดแล้ว — HR Agent จะแสดงข้อความกลาง'); }
+  uxThemeBind($('#ptheme')); if ($('#pmotion')) { const mc = $('#pmotion'); mc.checked = document.documentElement.dataset.motion === 'reduce'; mc.onchange = () => { if (mc.checked) document.documentElement.dataset.motion = 'reduce'; else delete document.documentElement.dataset.motion; try { localStorage.setItem('sh-motion', mc.checked ? 'reduce' : ''); } catch (x) { } toast(mc.checked ? 'ลดการเคลื่อนไหวแล้ว' : 'เปิดแอนิเมชันแล้ว', 'good'); }; }
   if (!sys) profileOrg($('#porg')).catch(err => { $('#porg').innerHTML = `<div class="notice bad">${esc(errMsg(err))}</div>`; });
 };
 /* อายุงานจากวันเริ่มงาน → "x ปี y เดือน z วัน" */
@@ -2263,7 +2673,7 @@ function weakPwPrompt(force) {
   const m = formModal({ title: force ? 'ตั้งรหัสผ่านใหม่' : 'แนะนำให้เปลี่ยนรหัสผ่าน', okText: force ? 'บันทึกรหัสผ่านใหม่' : 'เปลี่ยนรหัสผ่าน',
     intro: force ? `<div class="notice info">${ic('key')}<div>ยินดีต้อนรับ ${esc(me().first_name || '')} — รหัสผ่านเริ่มต้นคือรหัสพนักงาน ซึ่งเพื่อนร่วมงานทราบได้ง่าย กรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร) ก่อนเริ่มใช้งาน เพื่อปกป้องข้อมูลเงินเดือนและข้อมูลส่วนตัวของท่าน</div></div>`
       : `<div class="notice">${ic('alert')}<div>บัญชีนี้ใช้รหัสผ่านที่คาดเดาง่าย และมีสิทธิ์เข้าถึงข้อมูลส่วนบุคคลของพนักงานทั้งหมด (PDPA) — กรุณาตั้งรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร</div></div>`,
-    fields: [{ k: 'p1', label: 'รหัสผ่านใหม่', type: 'password', req: true, full: true }, { k: 'p2', label: 'ยืนยันรหัสผ่านใหม่', type: 'password', req: true, full: true }],
+    fields: [{ k: 'p1', label: 'รหัสผ่านใหม่', type: 'password', req: true, full: true, meter: true }, { k: 'p2', label: 'ยืนยันรหัสผ่านใหม่', type: 'password', req: true, full: true, match: 'p1' }],
     onSubmit: async v => { if (v.p1.length < 8) throw new Error('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'); if (v.p1 !== v.p2) throw new Error('รหัสผ่านไม่ตรงกัน'); if (v.p1 === me().employee_code) throw new Error('รหัสผ่านใหม่ต้องไม่ใช่รหัสพนักงาน'); const r = await sb.auth.updateUser({ password: v.p1, data: { weak_password: false, must_change_password: false } }); if (r.error) throw r.error; toast('เปลี่ยนรหัสผ่านแล้ว', 'good'); } });
   const ov = $$('.ov').pop(); if (!ov) return;
   if (force) {
@@ -2881,7 +3291,7 @@ PAGES.agentmsg = async el => {
   const order = Object.keys(AGM_CAT);
   const grp = order.map(c => [c, rows.filter(r => r.category === c)]);
   el.innerHTML = pageHead('ข้อความ HR Agent', `<button class="btn pri" id="amadd">${ic('plus')} เพิ่มข้อความ</button>`, '#/hrwork', 'bot') + `
-   <div class="card"><label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="amon" ${on ? 'checked' : ''} ${can.hrAdmin() ? '' : 'disabled'} style="width:22px;height:22px"><span class="grow"><b>เปิดข้อความแนวขี้เล่นทั้งบริษัท</b><div class="small muted">ปิด = พนักงานทุกคนได้ข้อความกลาง · พนักงานเลือกปิดเฉพาะตัวเองได้ที่หน้าโปรไฟล์</div></span></label>
+   <div class="card"><label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="ux-sw" id="amon" ${on ? 'checked' : ''} ${can.hrAdmin() ? '' : 'disabled'} ><span class="grow"><b>เปิดข้อความแนวขี้เล่นทั้งบริษัท</b><div class="small muted">ปิด = พนักงานทุกคนได้ข้อความกลาง · พนักงานเลือกปิดเฉพาะตัวเองได้ที่หน้าโปรไฟล์</div></span></label>
     <div class="small muted" style="margin-top:8px">เกณฑ์: มาก่อนเวลา = สแกนก่อนเวลาเริ่มกะ · ตรงเวลา = ไม่สาย · สายนับตามกะของแต่ละคน ผ่อนผัน 0 นาที · สายตั้งแต่ 3 ครั้ง/เดือน ใช้ข้อความหมวด “สายเกิน 30 นาที / สายบ่อย” พร้อมปุ่มติดต่อ HR · ข้อความกลางใช้ {time} = เวลาเข้างาน, {late} = นาทีที่สาย · ข้อความที่พูดถึงเบี้ยขยันปิดไว้จนกว่านโยบาย Payroll จะยืนยัน</div></div>
    ${grp.map(([c, rs]) => `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px">${esc(AGM_CAT[c])} <span class="badge">${rs.filter(r => r.active).length}/${rs.length} ใช้งาน</span></h3>
      ${rs.length ? rs.map(r => `<div class="row" style="gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(127,127,127,.18)"><input type="checkbox" data-amt="${r.id}" ${r.active ? 'checked' : ''} aria-label="ใช้งานข้อความนี้" style="width:20px;height:20px"><span class="grow" style="min-width:0;${r.active ? '' : 'opacity:.55'}">${esc(r.body)}</span><button class="btn ghost icon sm" data-ame="${r.id}" aria-label="แก้ไข">${ic('edit')}</button><button class="btn ghost icon sm" data-amd="${r.id}" aria-label="ลบ">${ic('trash')}</button></div>`).join('') : '<div class="small muted">ยังไม่มีข้อความ</div>'}</div>`).join('')}`;
@@ -2893,7 +3303,7 @@ PAGES.agentmsg = async el => {
       if (r) await q(sb.from('hr_agent_messages').update(x).eq('id', r.id)); else await q(sb.from('hr_agent_messages').insert({ ...x, sort: 1 + Math.max(0, ...rows.filter(y => y.category === v.category).map(y => y.sort)), source: 'HR' }));
       toast('บันทึกแล้ว', 'good'); route(); } });
   $('#amadd').onclick = () => form(null);
-  $('#amon').onchange = ev => guard(() => q(sb.from('system_settings').update({ setting_value: ev.target.checked, confirmed: true, updated_by: S.ctx.employee ? S.ctx.employee.id : null, updated_at: new Date().toISOString() }).eq('setting_key', 'hr_agent_playful')), ev.target.checked ? 'เปิดข้อความแนวขี้เล่นแล้ว' : 'ปิดแล้ว — ทุกคนได้ข้อความกลาง');
+  uxOptSwitch($('#amon'), v => q(sb.from('system_settings').update({ setting_value: v, confirmed: true, updated_by: S.ctx.employee ? S.ctx.employee.id : null, updated_at: new Date().toISOString() }).eq('setting_key', 'hr_agent_playful')), v => v ? 'เปิดข้อความแนวขี้เล่นแล้ว' : 'ปิดแล้ว — ทุกคนได้ข้อความกลาง');
   $$('[data-amt]', el).forEach(b => b.onchange = async () => { await guard(() => q(sb.from('hr_agent_messages').update({ active: b.checked, updated_at: new Date().toISOString() }).eq('id', b.dataset.amt)), b.checked ? 'เปิดใช้ข้อความแล้ว' : 'ปิดข้อความแล้ว'); route(); });
   $$('[data-ame]', el).forEach(b => b.onclick = () => form(rows.find(r => r.id === b.dataset.ame)));
   $$('[data-amd]', el).forEach(b => b.onclick = async () => { if (!await confirmDlg('ลบข้อความนี้?', { danger: true, okText: 'ลบ' })) return; await guard(() => q(sb.from('hr_agent_messages').delete().eq('id', b.dataset.amd)), 'ลบแล้ว'); route(); });
@@ -4422,7 +4832,7 @@ async function docDetail(el, id, opt = {}) {
   if ($('#xretype')) $('#xretype').onclick = () => formModal({ title: 'เปลี่ยนประเภทการลา — ' + d.document_no, fields: [{ k: 't', label: 'ประเภทใหม่', type: 'select', req: true, opts: S.L.leaveTypes.filter(x => x.id !== d.leave_type_id && x.status !== 'INACTIVE').map(x => [x.leave_code, x.leave_name]) }, { k: 'r', label: 'เหตุผล', req: true, full: true }],
     intro: '<div class="tiny muted" style="margin-bottom:8px">ใช้เมื่อพนักงานขอแก้ไขประเภทการลา · HR แก้ใบของตนเองไม่ได้ · ถ้าเปลี่ยนเป็นประเภทที่ได้รับค่าจ้าง จะไม่ถูกหักเงิน</div>',
     onSubmit: async v => { await rpc('hr_leave_retype', { p_doc: d.id, p_leave_code: v.t, p_reason: v.r }); toast('เปลี่ยนประเภทแล้ว', 'good'); docDetail(el, id, opt); } });
-  if ($('#xcan')) $('#xcan').onclick = async () => { const r = await confirmDlg(d.status === 'APPROVED' ? 'ยกเลิกเอกสารที่อนุมัติแล้ว — ระบบจะกลับรายการที่เกี่ยวข้อง (เช่น คืนวันลา)' : 'ยกเลิกเอกสารนี้?', { danger: true, okText: 'ยกเลิกเอกสาร', input: { label: 'เหตุผล', required: true } }); if (r) { await guard(() => rpc('doc_cancel', { p_doc: d.id, p_reason: r }), 'ยกเลิกแล้ว'); docDetail(el, id, opt); } };
+  if ($('#xcan')) $('#xcan').onclick = async () => { const r = await confirmDlg(d.status === 'APPROVED' ? 'ยกเลิกเอกสารที่อนุมัติแล้ว — ระบบจะกลับรายการที่เกี่ยวข้อง (เช่น คืนวันลา)' : 'ยกเลิกเอกสารนี้?', { danger: true, okText: 'ยกเลิกเอกสาร', hold: d.status === 'APPROVED', input: { label: 'เหตุผล', required: true } }); if (r) { await guard(() => rpc('doc_cancel', { p_doc: d.id, p_reason: r }), 'ยกเลิกแล้ว'); docDetail(el, id, opt); } };
   on(el, 'click', '[data-a]', async (e, b) => {
     const a = b.dataset.a; const cm = $('#xcm').value.trim();
     if (a !== 'APPROVE' && !cm) return toast('กรุณาระบุเหตุผล', 'bad');
@@ -4464,8 +4874,9 @@ PAGES.approve = async (el, a, tab) => {
       const [docs, mine] = await Promise.all([p.length ? q(sb.from('document_requests').select('*').in('id', p.map(x => x.document_id)).order('submitted_at')) : [], myDocs()]);
       const mp = mine.filter(d => d.status === 'PENDING');
       b.innerHTML = `<div class="card"><h3>${ic('approve')} รอฉันอนุมัติ <span class="badge ${docs.length ? 'b-warn' : ''}">${docs.length}</span></h3>${docs.length ? docs.map(d => { const x = p.find(y => y.document_id === d.id);
-          return reqItem(d, '#/approve/' + d.id, `<span class="tiny">${esc(empName(d.requester_employee_id, true))} · ขั้นที่ ${x.current_step} ${esc(x.step_name)}${x.acting_as_backup ? ' (สำรอง)' : ''}</span>`); }).join('') : emptyBox('ไม่มีเอกสารรออนุมัติ', 'okc')}</div>
+          return uxSwRow(d, x, reqItem(d, '#/approve/' + d.id, `<span class="tiny">${esc(empName(d.requester_employee_id, true))} · ขั้นที่ ${x.current_step} ${esc(x.step_name)}${x.acting_as_backup ? ' (สำรอง)' : ''}</span>`)); }).join('') : emptyBox('ไม่มีเอกสารรออนุมัติ', 'okc')}</div>
         ${me().is_system ? '' : `<div class="card" style="margin-top:14px"><h3>${ic('clock')} คำขอของฉันที่รออนุมัติ</h3>${mp.length ? mp.map(d => reqItem(d)).join('') : emptyBox('ไม่มี')}</div>`}`;
+      uxSwipeHint(b);
     } else if (t === 'done') {
       const [mine, ac] = await Promise.all([myDocs(), q(sb.from('approval_actions').select('*').eq('actor_employee_id', me().id).in('action', ['APPROVE', 'REJECT', 'RETURN']).order('action_at', { ascending: false }).limit(100))]);
       const docs = ac.length ? await q(sb.from('document_requests').select('*').in('id', [...new Set(ac.map(x => x.document_id))])) : [];
@@ -4817,7 +5228,7 @@ async function runView(el, id) {
   bindRows(el, recs, x => location.hash = '#/payroll/slip/' + x.id);
   on(el, 'click', '[data-x]', async (e, bt) => {
     const x = bt.dataset.x; const L = { calc: 'คำนวณเงินเดือน', REVIEW: 'ยืนยันตรวจสอบผ่าน', APPROVE: 'อนุมัติและล็อกรอบเงินเดือน (แก้ไขไม่ได้อีก)', PUBLISH: 'เผยแพร่สลิปให้พนักงาน', REOPEN: 'เปิดรอบให้แก้ไข', CANCEL: 'ยกเลิกรอบนี้' };
-    if (!await confirmDlg(L[x] + '?', { danger: x === 'CANCEL' })) return;
+    if (!await confirmDlg(L[x] + '?', { danger: x === 'CANCEL' || x === 'APPROVE', hold: x === 'APPROVE' || x === 'CANCEL', okText: x === 'APPROVE' ? 'อนุมัติและล็อก' : x === 'CANCEL' ? 'ยกเลิกรอบ' : 'ยืนยัน' })) return;
     bt.disabled = true;
     try { if (x === 'calc') { const res = await rpc('payroll_calculate', { p_run: id }); toast(`คำนวณแล้ว ${res.records} คน`, 'good'); } else { await rpc('payroll_transition', { p_run: id, p_action: x }); toast('บันทึกแล้ว', 'good'); } } catch (err) { toast(errMsg(err), 'bad'); }
     runView(el, id);
