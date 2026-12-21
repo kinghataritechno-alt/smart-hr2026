@@ -844,6 +844,7 @@ input.thd-src{position:absolute!important;right:0;bottom:0;width:1px!important;h
   :root:not(#_):has(.shell) .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
   :root:not(#_):has(.shell) .btn.pri,:root:not(#_):has(.shell) .btn.gold{background:#f08a3c;border-color:transparent;color:#2a1400;box-shadow:0 8px 18px rgba(240,138,60,.3)}
   :root:not(#_):has(.shell) .btn.bad{background:#d9534f;border-color:transparent;color:#fff}
+  :root:not(#_):has(.shell) .btn.good{background:#22a06b;border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(34,160,107,.35)}
   :root:not(#_):has(.shell) .btn.ghost{background:transparent;border-color:transparent}
   :root:not(#_):has(.shell) .inp,:root:not(#_):has(.shell) select.inp,:root:not(#_):has(.shell) textarea.inp{background:#1c2b4b;border-color:rgba(255,255,255,.16);color:#fff}
   :root:not(#_):has(.shell) .inp::placeholder{color:#8597b8}
@@ -940,6 +941,7 @@ input.thd-src{position:absolute!important;right:0;bottom:0;width:1px!important;h
   :root:not(#_):not(#__):has(.shell) .btn:hover{background:rgba(255,255,255,.14)}
   :root:not(#_):not(#__):has(.shell) .btn.pri,:root:not(#_):not(#__):has(.shell) .btn.gold{background:#f08a3c;border-color:transparent;color:#2a1400;box-shadow:0 8px 18px rgba(240,138,60,.28)}
   :root:not(#_):not(#__):has(.shell) .btn.bad{background:#d9534f;border-color:transparent;color:#fff}
+  :root:not(#_):not(#__):has(.shell) .btn.good{background:#22a06b;border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(34,160,107,.35)}
   :root:not(#_):not(#__):has(.shell) .btn.ghost{background:transparent;border-color:transparent}
   :root:not(#_):not(#__):has(.shell) .inp,:root:not(#_):not(#__):has(.shell) select.inp,:root:not(#_):not(#__):has(.shell) textarea.inp{background:#1c2b4b;border-color:rgba(255,255,255,.16);color:#fff}
   :root:not(#_):not(#__):has(.shell) .inp::placeholder{color:#8597b8}
@@ -2228,7 +2230,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.22.1</div>
+      <div class="sbver">Smart Terminal HR<br>v1.22.2</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
