@@ -2228,7 +2228,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.22.0</div>
+      <div class="sbver">Smart Terminal HR<br>v1.22.1</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -4699,7 +4699,7 @@ PAGES.docs = async (el, a, b) => {
 function docFields(code) {
   const sh = opts('shifts', 'id', r => `${r.shift_name} (${hm(r.start_time)}–${hm(r.end_time)})`);
   const F = {
-    LEAVE: [{ k: 'leave_type_id', label: 'ประเภทการลา', type: 'select', req: true, opts: S.L.leaveTypes.filter(x => x.status === 'ACTIVE' && x.leave_code !== 'ABSENT').map(x => [x.id, x.leave_name]) }, { k: 'half_day', label: 'รูปแบบการลา', type: 'select', opts: [['AM', 'ครึ่งวันเช้า'], ['PM', 'ครึ่งวันบ่าย']], hint: 'ไม่เลือก = ลาเต็มวัน · ครึ่งวันใช้ได้เมื่อลาวันเดียว' }, { k: 'date_from', label: 'ตั้งแต่วันที่', type: 'date', req: true }, { k: 'date_to', label: 'ถึงวันที่', type: 'date', req: true }, { k: 'reason', label: 'เหตุผล', type: 'textarea', full: true }],
+    LEAVE: [{ k: 'leave_type_id', label: 'ประเภทการลา', type: 'select', req: true, opts: S.L.leaveTypes.filter(x => x.status === 'ACTIVE' && x.leave_code !== 'ABSENT').map(x => [x.id, x.leave_name]) }, { k: 'half_day', label: 'รูปแบบการลา', type: 'select', opts: [['AM', 'ครึ่งวันเช้า'], ['PM', 'ครึ่งวันบ่าย'], ['HOURS', 'ลาเป็นชั่วโมง (ระบุเวลา)']], hint: 'ไม่เลือก = ลาเต็มวัน · ครึ่งวัน/ชั่วโมง ใช้ได้เมื่อลาวันเดียว' }, { k: 'date_from', label: 'ตั้งแต่วันที่', type: 'date', req: true }, { k: 'date_to', label: 'ถึงวันที่', type: 'date', req: true }, { k: 'lv_from', label: 'เวลาเริ่มลา', type: 'time' }, { k: 'lv_to', label: 'ถึงเวลา', type: 'time' }, { k: 'reason', label: 'เหตุผล', type: 'textarea', full: true }],
     SHIFT_CHANGE: [{ k: 'date_from', label: 'ตั้งแต่วันที่', type: 'date', req: true }, { k: 'date_to', label: 'ถึงวันที่ (ถ้ามี)', type: 'date' }, { k: 'shift_id', label: 'กะที่ต้องการ', type: 'select', req: true, opts: sh }, { k: 'reason', label: 'เหตุผล', type: 'textarea', full: true, req: true }],
     DAYOFF_CHANGE: [{ k: 'date_from', label: 'วันที่', type: 'date', req: true }, { k: 'change_to', label: 'เปลี่ยนเป็นวัน', type: 'select', req: true, opts: Object.entries(DAYOFF_TO) }, { k: 'in_t', label: 'เวลาเริ่ม (ถ้ามี)', type: 'time' }, { k: 'out_t', label: 'เวลาสิ้นสุด (ถ้ามี)', type: 'time' }, { k: 'reason', label: 'รายละเอียด', type: 'textarea', full: true, req: true }],
     OFFSITE: [{ k: 'date_from', label: 'ตั้งแต่วันที่', type: 'date', req: true }, { k: 'date_to', label: 'ถึงวันที่', type: 'date', req: true }, { k: 'period', label: 'ช่วงเวลา', type: 'select', req: true, noEmpty: true, def: 'FULL', opts: Object.entries(OFFSITE_PERIOD) }, { k: 'in_t', label: 'เวลาเริ่มงาน', type: 'time', req: true }, { k: 'out_t', label: 'เวลาเลิกงาน', type: 'time', req: true }, { k: 'location', label: 'สถานที่', req: true, full: true }, { k: 'reason', label: 'รายละเอียดงาน', type: 'textarea', full: true, req: true }],
@@ -4751,13 +4751,14 @@ async function docForm(el, code, doc) {
   const calc = debounce(async () => {
     if (code !== 'LEAVE' || !$('#f_date_from')) return; const f = $('#f_date_from').value, to = $('#f_date_to').value || f; if (!f) return;
     if (!$('#f_date_to').value) $('#f_date_to').value = f;
-    const hrs = false;  /* v1.20: ยกเลิกลาเป็นชั่วโมง */
+    const hrs = ($('#f_half_day') || {}).value === 'HOURS';
     if (hrs) { if ($('#f_date_to').value !== f) $('#f_date_to').value = f; const a = $('#f_lv_from').value, z = $('#f_lv_to').value; if (!a || !z) { $('#dcalc').innerHTML = 'ระบุเวลาเริ่มและเวลาสิ้นสุดการลา'; return; }
       try { const h = await rpc('leave_hours', { p_emp: me().id, p_date: f, p_in: localTs(f, a), p_out: localTs(f, z) }); $('#dcalc').innerHTML = `จำนวนที่ลา หักเวลาพักตามกะแล้ว: <b>${fLv(h / 8)}</b>${h >= 8 ? ' — <span style="color:var(--bad)">ตั้งแต่ 8 ชม. ให้เลือกลาเต็มวัน</span>' : ''}`; } catch (e) { } return; }
     try { const n = await rpc('leave_count_days', { p_emp: me().id, p_from: f, p_to: to, p_half: $('#f_half_day').value || null }); const lt = S.L.leaveTypes.find(x => x.id === ($('#f_leave_type_id') || {}).value); const need = lt && lt.attachment_min_days != null && n >= Number(lt.attachment_min_days); $('#dcalc').innerHTML = `จำนวนวันลา ไม่นับวันหยุดตามตารางกะ: <b>${fLv(n)}</b>` + (need ? ` — <span style="color:var(--bad)">${esc(lt.leave_name)}ตั้งแต่ ${num(lt.attachment_min_days, 0)} วันขึ้นไป ต้องแนบเอกสาร (เช่น ใบรับรองแพทย์)</span>` : ''); } catch (e) { }
   }, 300);
   if (code === 'LEAVE') {
-    ['#f_date_from', '#f_date_to', '#f_half_day', '#f_leave_type_id'].forEach(s => $(s) && $(s).addEventListener('change', calc));
+    const tg = () => { const on = ($('#f_half_day') || {}).value === 'HOURS'; ['#f_lv_from', '#f_lv_to'].forEach(s => { const l = $(s) && $(s).closest('label'); if (l) l.style.display = on ? '' : 'none'; }); const dl = $('#f_date_to') && $('#f_date_to').closest('label'); if (dl) dl.style.display = on ? 'none' : ''; if (on && $('#f_date_from').value) $('#f_date_to').value = $('#f_date_from').value; };
+    ['#f_date_from', '#f_date_to', '#f_half_day', '#f_lv_from', '#f_lv_to', '#f_leave_type_id'].forEach(s => $(s) && $(s).addEventListener('change', calc)); if ($('#f_half_day')) $('#f_half_day').addEventListener('change', tg); tg();
   }
   if (code === 'OT') ['#f_ot_from', '#f_ot_to'].forEach(s => $(s).addEventListener('change', () => { const a = $('#f_ot_from').value, b = $('#f_ot_to').value; if (a && b) { let m = (+b.slice(0, 2) * 60 + +b.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3)); if (m < 0) m += 1440; $('#f_hours').value = (m / 60).toFixed(2); } }));
   if (code === 'TIME_ADD') $('#f_date_from').addEventListener('change', () => { if (!$('#f_out_d').value) $('#f_out_d').value = $('#f_date_from').value; });
@@ -4775,7 +4776,7 @@ async function docForm(el, code, doc) {
     if (RD_TYPES.includes(code)) row.request_data = Object.fromEntries(fields.filter(f => f.rd).map(f => [f.k, x[f.k]]));
     if (code === 'LEAVE' && x.date_to && x.date_from && x.date_to < x.date_from) throw new Error('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม');
     if (code === 'LEAVE') { row.time_in = null; row.time_out = null;
-      if (false && x.half_day === 'HOURS') { if (!x.lv_from || !x.lv_to) throw new Error('กรุณาระบุเวลาเริ่มและเวลาสิ้นสุดการลา'); if (x.lv_to <= x.lv_from) throw new Error('เวลาสิ้นสุดต้องหลังเวลาเริ่ม'); row.date_to = row.date_from; row.time_in = localTs(x.date_from, x.lv_from); row.time_out = localTs(x.date_from, x.lv_to); } }
+      if (x.half_day === 'HOURS') { if (!x.lv_from || !x.lv_to) throw new Error('กรุณาระบุเวลาเริ่มและเวลาสิ้นสุดการลา'); if (x.lv_to <= x.lv_from) throw new Error('เวลาสิ้นสุดต้องหลังเวลาเริ่ม'); row.date_to = row.date_from; row.time_in = localTs(x.date_from, x.lv_from); row.time_out = localTs(x.date_from, x.lv_to); } }
     const d = doc ? await q(sb.from('document_requests').update(row).eq('id', doc.id).select().single()) : await q(sb.from('document_requests').insert(row).select().single());
     doc = d;
     for (const f of $('#datt').files) { const p = `doc/${me().id}/${d.id}/${Date.now()}_${safeName(f.name)}`; await uploadFile(p, f); await q(sb.from('document_attachments').insert({ document_id: d.id, file_path: p, file_name: f.name, content_type: f.type })); }
