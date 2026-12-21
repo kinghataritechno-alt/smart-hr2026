@@ -2230,7 +2230,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.22.2</div>
+      <div class="sbver">Smart Terminal HR<br>v1.22.3</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -4855,7 +4855,7 @@ PAGES.approve = async (el, a, tab) => {
   if (a && a !== 'tab') return docDetail(el, a, { back: '#/approve' });
   const T = [['request', 'ขออนุมัติ', 'send'], ['mine', 'รายการของฉัน', 'list'], ['pending', `รออนุมัติ${S.pendingCount ? ` (${S.pendingCount})` : ''}`, 'clock'], ['done', 'อนุมัติแล้ว', 'okc']];
   if (simpleMode() && !S.pendingCount) T.splice(2, 2);  /* พนักงานทั่วไป: แสดงแท็บอนุมัติเฉพาะเมื่อมีเอกสารรออนุมัติ */
-  if (can.org() || can.manager()) T.push(['all', can.org() ? 'ทั้งหมด' : 'ของทีม', 'users']);
+  if (can.org() || can.manager()) T.push(['all', can.org() ? 'ทุกรายการ (ตามสถานะ)' : 'ของทีม', 'users']);
   const t0 = T.some(x => x[0] === tab) ? tab : 'request';
   el.innerHTML = pageHead('งาน/ขออนุมัติ', '', '', 'approve') + `<div class="gtabs" id="atabs">${T.map(([k, l, i]) => `<button data-t="${k}" class="${k === t0 ? 'on' : ''}">${ic(i)}<span>${esc(l)}</span></button>`).join('')}</div><div id="abody"></div>`;
   const myDocs = async () => me().is_system ? [] : q(sb.from('document_requests').select('*').eq('requester_employee_id', me().id).order('created_at', { ascending: false }).limit(300));
@@ -4888,10 +4888,46 @@ PAGES.approve = async (el, a, tab) => {
         ${ac.length ? `<div class="card" style="margin-top:14px"><h3>${ic('history')} ที่ฉันดำเนินการ</h3>${ac.map(x => { const d = docs.find(y => y.id === x.document_id); if (!d) return '';
           return reqItem(d, '#/approve/' + d.id, `<span class="tiny">${esc(empName(d.requester_employee_id, true))} · ฉัน${{ APPROVE: 'อนุมัติ', REJECT: 'ไม่อนุมัติ', RETURN: 'ส่งกลับ' }[x.action]} ${fDT(x.action_at)}</span>`); }).join('')}</div>` : ''}`;
     } else {
-      b.innerHTML = `<div class="row" style="margin-bottom:10px"><select class="inp" id="aft" style="width:auto"><option value="">ทุกประเภท</option>${S.L.docTypes.map(x => `<option value="${x.id}">${esc(x.document_name)}</option>`).join('')}</select><select class="inp" id="afs" style="width:auto"><option value="">ทุกสถานะ</option>${Object.entries(DOC_STATUS).filter(([k]) => k !== 'DRAFT').map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></div><div id="aall"></div>`;
-      const draw = async () => { let qq = sb.from('document_requests').select('*').neq('status', 'DRAFT').order('submitted_at', { ascending: false }).limit(500); if ($('#aft').value) qq = qq.eq('document_type_id', $('#aft').value); if ($('#afs').value) qq = qq.eq('status', $('#afs').value);
-        const docs = await q(qq); $('#aall').innerHTML = table(docs, [{ label: 'เลขที่', fmt: d => `<span class="mono">${esc(d.document_no)}</span>` }, { label: 'ผู้ยื่น', fmt: d => esc(empName(d.requester_employee_id, true)) }, { label: 'ประเภท', fmt: d => esc(dtName(d.document_type_id)) }, { label: 'รายละเอียด', fmt: d => esc(docSummary(d)) }, { label: 'ยื่นเมื่อ', fmt: d => fDT(d.submitted_at) }, { label: 'สถานะ', fmt: d => badge(DOC_STATUS, d.status) }], { click: true, empty: 'ไม่มีเอกสาร' }); bindRows($('#aall'), docs, d => location.hash = '#/approve/' + d.id); };
-      $('#aft').onchange = draw; $('#afs').onchange = draw; draw();
+      const LV = S.L.docTypes.find(x => x.document_code === 'LEAVE');
+      const ST = [['', 'ทั้งหมด'], ['PENDING', 'รออนุมัติ'], ['APPROVED', 'อนุมัติแล้ว'], ['REJECTED', 'ไม่อนุมัติ'], ['RETURNED', 'ส่งกลับแก้ไข'], ['CANCELLED', 'ยกเลิก']];
+      const ym = todayStr().slice(0, 7);
+      b.innerHTML = `<div class="card" style="margin-bottom:10px"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
+          <select class="inp" id="aft" style="width:auto"><option value="">ทุกประเภทเอกสาร</option>${S.L.docTypes.map(x => `<option value="${x.id}" ${LV && x.id === LV.id ? 'selected' : ''}>${esc(x.document_name)}</option>`).join('')}</select>
+          <select class="inp" id="alt" style="width:auto"><option value="">ทุกประเภทการลา</option>${S.L.leaveTypes.map(x => `<option value="${x.id}">${esc(x.leave_name)}</option>`).join('')}</select>
+          <select class="inp" id="apr" style="width:auto"><option value="m0">เดือนนี้</option><option value="m1">เดือนที่แล้ว</option><option value="y">ปีนี้</option><option value="">ทั้งหมด</option></select>
+          <input class="inp" id="aq" placeholder="ค้นหาชื่อ / รหัส / เลขที่" style="width:auto;min-width:180px">
+        </div><div class="row" id="afs" style="flex-wrap:wrap;gap:6px;margin-top:10px"></div></div><div id="aall"></div>`;
+      let cur = 'PENDING', docs = [], inst = {}, shown = [];
+      on($('#aall'), 'click', 'tr.click', (e, tr) => { if (e.target.closest('button,a,input')) return; const d = shown[+tr.dataset.i]; if (d) location.hash = '#/approve/' + d.id; });
+      const range = () => { const v = $('#apr').value, d = new Date(todayStr() + 'T00:00:00'); if (!v) return null;
+        if (v === 'y') return [todayStr().slice(0, 4) + '-01-01', todayStr().slice(0, 4) + '-12-31'];
+        const m = new Date(d.getFullYear(), d.getMonth() - (v === 'm1' ? 1 : 0), 1), e = new Date(m.getFullYear(), m.getMonth() + 1, 0), f = x => x.toLocaleDateString('en-CA');
+        return [f(m), f(e)]; };
+      const render = () => {
+        const s2 = ($('#aq').value || '').trim().toLowerCase();
+        const base = docs.filter(d => !s2 || [d.document_no, empName(d.requester_employee_id, true), (S.dirMap[d.requester_employee_id] || {}).employee_code].some(x => String(x || '').toLowerCase().includes(s2)));
+        $('#afs').innerHTML = ST.map(([k, l]) => `<button class="btn sm ${k === cur ? 'pri' : ''}" data-s="${k}">${l} ${base.filter(d => !k || d.status === k).length}</button>`).join('');
+        const ls = base.filter(d => !cur || d.status === cur);
+        $('#aall').innerHTML = table(ls, [{ label: 'เลขที่', fmt: d => `<span class="mono">${esc(d.document_no || '')}</span>` }, { label: 'ผู้ยื่น', fmt: d => esc(empName(d.requester_employee_id, true)) },
+          { label: 'ประเภท', fmt: d => esc(d.leave_type_id ? nameOf('leaveTypes', d.leave_type_id, 'leave_name') : dtName(d.document_type_id)) }, { label: 'รายละเอียด', fmt: d => esc(docSummary(d)) },
+          { label: 'ยื่นเมื่อ', fmt: d => fDT(d.submitted_at) },
+          { label: 'สถานะ', fmt: d => { const x = inst[d.id]; let w = '';
+              if (d.status === 'PENDING' && x) { const st = (x.steps_snapshot || [])[x.current_step - 1]; if (st) w = `<div class="tiny muted">ขั้นที่ ${x.current_step} ${esc(st.name || '')} · ${esc((st.approvers || []).slice(0, 2).map(a => empName(a, true)).join(', '))}${(st.approvers || []).length > 2 ? ' ฯลฯ' : ''}</div>`; }
+              return badge(DOC_STATUS, d.status) + w; } }], { click: true, empty: 'ไม่มีเอกสาร' });
+        shown = ls; };
+      const draw = async () => {
+        $('#alt').style.display = LV && $('#aft').value === LV.id ? '' : 'none';
+        let qq = sb.from('document_requests').select('*').neq('status', 'DRAFT').order('submitted_at', { ascending: false }).limit(1000);
+        if ($('#aft').value) qq = qq.eq('document_type_id', $('#aft').value);
+        if ($('#alt').value && $('#alt').style.display !== 'none') qq = qq.eq('leave_type_id', $('#alt').value);
+        const r = range(); if (r) qq = qq.lte('date_from', r[1]).gte('date_to', r[0]);
+        docs = await q(qq);
+        const pend = docs.filter(d => d.status === 'PENDING').map(d => d.id); inst = {};
+        if (pend.length) (await q(sb.from('approval_instances').select('document_id,current_step,steps_snapshot').in('document_id', pend))).forEach(x => inst[x.document_id] = x);
+        render(); };
+      $('#aft').onchange = draw; $('#alt').onchange = draw; $('#apr').onchange = draw; $('#aq').oninput = debounce(render, 250);
+      on($('#afs'), 'click', '[data-s]', (e, x) => { cur = x.dataset.s; render(); });
+      draw();
     }
   };
   on($('#atabs'), 'click', 'button', (e, bt) => { $$('#atabs button').forEach(x => x.classList.toggle('on', x === bt)); show(bt.dataset.t); });
