@@ -2153,7 +2153,7 @@ const MODS = [
   { k: 'inbox', t: 'กล่องข้อความ HR', tl: 'ข้อความ<br>ถึง HR', i: 'chat', c: 'linear-gradient(135deg,#38bdf8,#0369a1)', show: () => can.hr(), cnt: () => S.hrInbox },
   { k: 'settings', t: 'ตั้งค่าระบบ', tl: 'ตั้งค่า<br>ระบบ', i: 'gear', c: 'linear-gradient(135deg,#94a3b8,#475569)', show: () => can.hr() }
 ];
-const EXTRA = { reports: { t: 'รายงาน', i: 'report' }, profile: { t: 'โปรไฟล์', i: 'user' }, chat: { t: 'ChatHR', i: 'chat' }, hrwork: { t: 'งาน HR', i: 'board', show: () => can.hr() }, employee: { t: 'ข้อมูลพนักงาน', i: 'idcard' }, game: { t: 'เกม & กิจกรรม', i: 'game' }, fortune: { t: 'ดวงชะตาวันนี้', i: 'wand' }, agentmsg: { t: 'ข้อความ HR Agent', i: 'bot', show: () => can.hr() }, paycheck: { t: 'ตรวจสอบก่อนจ่ายเงินเดือน', i: 'money' } };
+const EXTRA = { reports: { t: 'รายงาน', i: 'report' }, profile: { t: 'โปรไฟล์', i: 'user' }, chat: { t: 'ChatHR', i: 'chat' }, hrwork: { t: 'งาน HR', i: 'board', show: () => can.hr() }, employee: { t: 'ข้อมูลพนักงาน', i: 'idcard' }, game: { t: 'เกม & กิจกรรม', i: 'game' }, fortune: { t: 'ดวงชะตาวันนี้', i: 'wand' }, agentmsg: { t: 'ข้อความ HR Agent', i: 'bot', show: () => can.hr() }, paycheck: { t: 'ตรวจสอบก่อนจ่ายเงินเดือน', i: 'money' }, mychat: { t: 'เชื่อมบัญชีกับ my chat', i: 'chat' } };
 const BNAV_ALL = [['dashboard', 'หน้าหลัก', 'home'], ['chat', 'ChatHR', 'chat'], ['hrwork', 'งาน HR', 'board'], ['profile', 'โปรไฟล์', 'user']];
 /* v1.8.0: พนักงาน 3 แท็บ · ผู้มีสิทธิ์ HR 4 แท็บ (เพิ่ม "งาน HR" พร้อมตัวเลขงานค้าง) */
 const bnavItems = () => BNAV_ALL.filter(([k]) => k !== 'hrwork' || can.hr());
@@ -2230,7 +2230,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.22.3</div>
+      <div class="sbver">Smart Terminal HR<br>v1.23.0</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -2584,6 +2584,29 @@ PAGES.profile = async el => {
     uxOptSwitch(cb, v => rpc('hr_agent_set_playful', { p_on: v }), v => v ? 'เปิดข้อความแซวจาก HR Agent แล้ว' : 'ปิดแล้ว — HR Agent จะแสดงข้อความกลาง'); }
   uxThemeBind($('#ptheme')); if ($('#pmotion')) { const mc = $('#pmotion'); mc.checked = document.documentElement.dataset.motion === 'reduce'; mc.onchange = () => { if (mc.checked) document.documentElement.dataset.motion = 'reduce'; else delete document.documentElement.dataset.motion; try { localStorage.setItem('sh-motion', mc.checked ? 'reduce' : ''); } catch (x) { } toast(mc.checked ? 'ลดการเคลื่อนไหวแล้ว' : 'เปิดแอนิเมชันแล้ว', 'good'); }; }
   if (!sys) profileOrg($('#porg')).catch(err => { $('#porg').innerHTML = `<div class="notice bad">${esc(errMsg(err))}</div>`; });
+};
+/* ===== v1.23.0 เชื่อมบัญชีกับ my chat =====
+   my chat เปิดหน้านี้พร้อมรหัสที่ใช้ได้ 15 นาที (#/mychat/<รหัส>) · พนักงานกดยืนยันครั้งเดียว · ส่งให้ my chat เฉพาะชื่อและรหัสพนักงาน
+   ต้องแสดงว่าเป็น my chat ของใครก่อนให้กด กันการหลอกส่งลิงก์ให้คนอื่นเชื่อมบัญชีแทน */
+const MYCHAT = { url: 'https://korlthdphfyeuiibbojw.supabase.co', key: 'sb_publishable_q1FSdubZxDWh22Pyw6VHGQ_N9atE3Zu' };
+PAGES.mychat = async (el, code) => {
+  const head = pageHead('เชื่อมบัญชีกับ my chat', '', '#/dashboard', 'chat');
+  const note = (t, d) => { el.innerHTML = head + `<div class="card" id="mcnote" role="status"><b>${t}</b><p class="muted" style="margin:6px 0 0">${d}</p></div>`; };
+  const done = () => note('ยืนยันแล้ว', 'กลับไปที่ my chat ได้เลย บัญชีจะเชื่อมให้เองภายในไม่กี่วินาที');
+  if (!/^[0-9a-f]{32}$/.test(code || '')) return note('เริ่มจาก my chat', 'เปิด my chat แล้วกด "เชื่อมบัญชี" ที่ SMART HR ในหน้าหลัก');
+  if (S.mychatDone === code) return done();
+  const e = me();
+  if (e.is_system) return note('บัญชีนี้เชื่อมไม่ได้', 'บัญชีระบบ (admin) ไม่ใช่พนักงาน กรุณาออกจากระบบ แล้วเข้าด้วยบัญชีพนักงานของท่าน');
+  const res = await fetch(MYCHAT.url + '/rest/v1/rpc/hr_link_preview', { method: 'POST', headers: { apikey: MYCHAT.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) });
+  if (!res.ok) throw new Error('ติดต่อ my chat ไม่ได้ กรุณาลองใหม่');
+  const who = (await res.json())[0];
+  if (!who) return note('ลิงก์นี้หมดอายุแล้ว', 'กลับไปที่ my chat แล้วกด "เชื่อมบัญชี" อีกครั้ง');
+  const box = (l, n, d) => `<div style="padding:10px 0;border-top:1px solid var(--line)"><span class="muted small">${l}</span><div style="font-weight:600">${esc(n)}</div><div class="muted small">${esc(d)}</div></div>`;
+  el.innerHTML = head + `<div class="card"><p style="margin:0 0 10px">ยืนยันว่าสองบัญชีนี้เป็นของคุณ</p>
+    ${box('บัญชี SMART HR', `${e.first_name} ${e.last_name || ''}`, 'รหัสพนักงาน ' + e.employee_code)}${box('บัญชี my chat', who.display_name, who.email_hint)}
+    <p class="muted small">my chat จะได้รับเฉพาะชื่อและรหัสพนักงาน ไม่เห็นเงินเดือนหรือข้อมูลอื่น ถ้าบัญชี my chat นี้ไม่ใช่ของคุณ อย่ากดเชื่อม</p>
+    <button class="btn pri" id="mcok" style="width:100%;justify-content:center">เชื่อมบัญชี</button></div>`;
+  $('#mcok').onclick = async ev => { const b = ev.currentTarget; b.disabled = true; try { await guard(() => rpc('mychat_confirm', { p_code: code })); S.mychatDone = code; done(); } catch (x) { b.disabled = false; } };
 };
 /* อายุงานจากวันเริ่มงาน → "x ปี y เดือน z วัน" */
 function serviceLen(from, to = todayStr()) {
