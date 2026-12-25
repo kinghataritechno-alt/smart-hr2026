@@ -2230,7 +2230,7 @@ function renderShell() {
   setTod();
   document.body.innerHTML = `<div class="shell">
     <aside class="sb"><a class="sblogo" href="#/dashboard"><img class="lgcu" src="logo-white.png" alt="SMART TERMINAL"><span>SMART<br>TERMINAL</span></a><nav id="nav"></nav>
-      <div class="sbver">Smart Terminal HR<br>v1.23.0</div>
+      <div class="sbver">Smart Terminal HR<br>v1.23.1</div>
       <div class="me hidden">${avatar(e)}<div class="grow" style="min-width:0"><div class="n">${esc(e.first_name)} ${esc(e.last_name || '')}</div><div class="p">${esc(e.position_name || (S.ctx.roles || []).map(r => ROLE_NAMES[r]).join(', '))}</div></div>
       <button class="btn ghost icon" style="color:#fca5a5" data-act="logout" title="ออกจากระบบ">${ic('logout')}</button></div></aside>
     <div class="main">
@@ -4648,10 +4648,97 @@ async function importAttFile(devs, done) {
   modal({ title: 'ผลการนำเข้า', body: `<p>ทั้งหมด <b>${num(tot.total)}</b> · ใหม่ <b>${num(tot.inserted)}</b> · ซ้ำ (ข้าม) <b>${num(tot.duplicate)}</b> · ยังไม่จับคู่พนักงาน <b style="color:var(--warn)">${num(tot.unmapped)}</b></p>${tot.unmapped ? '<p class="small muted">จับคู่ User ID กับพนักงานใน Exception Queue แล้วระบบจะประมวลผลให้</p>' : ''}` });
   done && done();
 }
+/* v1.23.1 แนบไฟล์ตารางกะ (Excel) — ทีม HR / ผู้ดูแลระบบ: แผ่น "กะประจำ" (กะ + ✓ วันทำงาน จ–อา) และ "ตารางกะรายวัน" (รหัสกะ/OFF รายวัน) */
+const SH_DAYS = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'];
+function xlDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return new Date(v.getTime() - v.getTimezoneOffset() * 60000 + 43200000).toISOString().slice(0, 10);
+  if (typeof v === 'number' && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+  const m = String(v).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2500; if (y > 2400) y -= 543; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  const iso = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/); if (iso) { let y = +iso[1]; if (y > 2400) y -= 543; return `${y}-${iso[2]}-${iso[3]}`; }
+  return null;
+}
+async function shiftTemplate(br, list) {
+  const v = await formModal({ title: 'ดาวน์โหลด Template ตารางกะ', okText: 'ดาวน์โหลด', fields: [{ k: 'from', label: 'ตารางรายวัน เริ่มวันที่', type: 'date', req: true, full: true }],
+    values: { from: (() => { const t = todayStr(); const [y, m, d] = t.split('-').map(Number); const b = new Date(Date.UTC(y, m - (d >= 20 ? 1 : 2), 26)); return b.toISOString().slice(0, 10); })() },
+    intro: `<div class="small muted" style="margin-bottom:8px">${br ? 'พนักงานของสาขา/โครงการที่เลือก' : 'พนักงานทั้งหมดที่เห็น (เลือกสาขา/โครงการก่อน เพื่อให้ได้เฉพาะโครงการ)'} · ตารางรายวัน 31 วัน</div>` });
+  if (!v) return;
+  const emps = list.filter(x => !br || x.branch_id === br);
+  const det = emps.length ? await q(sb.from('employees').select('id,default_shift_id,work_days').in('id', emps.map(x => x.id))) : [];
+  const dm = Object.fromEntries((det || []).map(x => [x.id, x]));
+  const sc = id => (S.L.shifts.find(x => x.id === id) || {}).shift_code || '';
+  const X = await loadXLSX(); const wb = X.utils.book_new();
+  const fixed = [['รหัสพนักงาน', 'ชื่อ-นามสกุล', 'ชื่อเล่น', 'กะ', ...SH_DAYS, 'วันที่เริ่มมีผล', 'หมายเหตุ']];
+  emps.forEach(e => { const d = dm[e.id] || {}; const wd = new Set(d.work_days || []); fixed.push([e.employee_code, `${e.first_name || ''} ${e.last_name || ''}`.trim(), e.nickname || '', sc(d.default_shift_id), ...SH_DAYS.map((_, i) => wd.has(i + 1) ? '✓' : ''), v.from, '']); });
+  const w1 = X.utils.aoa_to_sheet(fixed); w1['!cols'] = [{ wch: 12 }, { wch: 28 }, { wch: 10 }, { wch: 7 }, ...SH_DAYS.map(() => ({ wch: 5 })), { wch: 13 }, { wch: 24 }];
+  X.utils.book_append_sheet(wb, w1, 'กะประจำ');
+  const days = Array.from({ length: 31 }, (_, i) => addDays(v.from, i));
+  const daily = [['รหัสพนักงาน', 'ชื่อ-นามสกุล', ...days], ['', 'วัน', ...days.map(d => SH_DAYS[(new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7])]];
+  emps.forEach(e => daily.push([e.employee_code, `${e.first_name || ''} ${e.last_name || ''}`.trim(), ...days.map(() => '')]));
+  const w2 = X.utils.aoa_to_sheet(daily); w2['!cols'] = [{ wch: 12 }, { wch: 28 }, ...days.map(() => ({ wch: 11 }))];
+  X.utils.book_append_sheet(wb, w2, 'ตารางกะรายวัน');
+  const codes = [['รหัสกะ', 'ชื่อกะ', 'เข้า', 'ออก'], ...S.L.shifts.filter(x => x.status !== 'INACTIVE').map(x => [x.shift_code, x.shift_name, hm(x.start_time), hm(x.end_time)]), ['OFF', 'วันหยุด (ใช้ในตารางกะรายวัน)', '', '']];
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(codes), 'รหัสกะ');
+  const howto = [['วิธีกรอก Template ตารางกะ'], [''], ['แผ่น "กะประจำ": ใส่รหัสกะ (ดูแผ่น รหัสกะ) และใส่ ✓ ใต้วันที่ทำงาน จ–อา · ช่องว่าง = วันหยุด'], ['แผ่น "ตารางกะรายวัน": สำหรับคนกะหมุนเวียน ใส่รหัสกะรายวัน หรือ OFF = วันหยุด · ช่องว่าง = ใช้ค่าจากกะประจำ'], ['ตารางรายวันมีผลก่อนกะประจำ · ห้ามแก้รหัสพนักงาน · กรอกเสร็จแล้วกดปุ่ม "แนบไฟล์ตารางกะ" ในหน้า จัดการเวลา › ตารางกะ']];
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(howto), 'คำแนะนำ');
+  X.writeFile(wb, `Template_ตารางกะ_${br ? (S.L.branches.find(x => x.id === br) || {}).branch_code || '' : 'ทั้งหมด'}_${v.from}.xlsx`);
+}
+function shiftParse(X, wb) {
+  const fixed = [], daily = [], notes = [];
+  for (const name of wb.SheetNames) {
+    const a = X.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+    const hi = a.findIndex((r, i) => i < 15 && r.some(c => String(c).replace(/\s|\*/g, '') === 'รหัสพนักงาน'));
+    if (hi < 0) continue;
+    const h = a[hi].map(c => String(c).replace(/\s|\*/g, ''));
+    const ci = h.indexOf('รหัสพนักงาน');
+    const dayCols = SH_DAYS.map(d => h.indexOf(d));
+    const shc = h.findIndex(x => x === 'กะ' || x === 'รหัสกะ');
+    if (shc >= 0 && dayCols.filter(i => i >= 0).length >= 5) {
+      const ec = h.findIndex(x => x.startsWith('วันที่เริ่มมีผล'));
+      a.slice(hi + 1).forEach(r => { const code = String(r[ci] || '').trim(); if (!/^[A-Za-z0-9]{3,}$/.test(code)) return;
+        const days = dayCols.map((c, i) => c >= 0 && /✓|✔|x|y|1|ใช่/i.test(String(r[c]).trim()) ? i + 1 : null).filter(Boolean);
+        const sh = String(r[shc] || '').trim(); if (!sh && !days.length) return;
+        fixed.push({ code, shift: sh, days, from: ec >= 0 ? xlDate(r[ec]) : null }); });
+      notes.push(`${name}: กะประจำ`); continue;
+    }
+    const dcols = a[hi].map((c, i) => [i, i > ci ? xlDate(c) : null]).filter(x => x[1]);
+    if (dcols.length) {
+      a.slice(hi + 1).forEach(r => { const code = String(r[ci] || '').trim(); if (!/^[A-Za-z0-9]{3,}$/.test(code)) return;
+        dcols.forEach(([i, d]) => { const v = String(r[i] ?? '').trim(); if (v) daily.push({ code, date: d, shift: v }); }); });
+      notes.push(`${name}: ตารางรายวัน ${fD(dcols[0][1])} – ${fD(dcols[dcols.length - 1][1])}`);
+    }
+  }
+  return { fixed, daily, notes };
+}
+async function shiftImport(after) {
+  const v = await formModal({ title: 'แนบไฟล์ตารางกะ', okText: 'อ่านไฟล์', fields: [{ k: 'f', label: 'ไฟล์ Template ตารางกะ (.xlsx)', type: 'file', accept: '.xlsx,.xls', req: true, full: true }],
+    intro: `<div class="notice info">${ic('alert')}<div>อ่านแผ่น <b>กะประจำ</b> (รหัสกะ + ✓ วันทำงาน จ–อา) และ <b>ตารางกะรายวัน</b> (รหัสกะ หรือ OFF รายวัน) · ระบบจะแสดงสรุปให้ตรวจก่อนบันทึก และคำนวณเวลาย้อนหลังให้อัตโนมัติ</div></div>` });
+  if (!v) return;
+  const X = await guard(loadXLSX);
+  let p; try { p = shiftParse(X, X.read(await v.f[0].arrayBuffer(), { type: 'array', cellDates: false })); } catch (e) { return toast('อ่านไฟล์ไม่สำเร็จ: ' + errMsg(e), 'bad'); }
+  if (!p.fixed.length && !p.daily.length) return toast('ไม่พบข้อมูลกะในไฟล์ — ตรวจหัวตาราง "รหัสพนักงาน", "กะ", จ–อา หรือวันที่', 'bad');
+  let dry; try { dry = await rpc('shift_import', { p_fixed: p.fixed, p_daily: p.daily, p_dry: true }); } catch (e) { return toast(errMsg(e), 'bad'); }
+  const er = dry.errors || [];
+  const m = modal({ title: 'ตรวจสอบก่อนบันทึกตารางกะ', wide: true,
+    body: `<p class="small muted" style="margin-top:0">${p.notes.map(esc).join(' · ')}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><span class="badge">กะประจำ <b>${num(dry.fixed)}</b> คน</span><span class="badge">กะรายวัน <b>${num(dry.daily)}</b> วัน</span><span class="badge">วันหยุดรายวัน <b>${num(dry.off)}</b> วัน</span><span class="badge">พนักงาน <b>${num(dry.employees)}</b> คน</span>${er.length ? `<span class="badge bad">ข้อควรตรวจ ${er.length}</span>` : '<span class="badge good">ไม่พบข้อผิดพลาด</span>'}</div>
+      ${er.length ? `<div class="notice">${ic('alert')}<div style="max-height:220px;overflow:auto">${er.slice(0, 200).map(x => `<div class="small">• ${esc(x)}</div>`).join('')}</div></div><p class="small muted">แถวที่มีปัญหาจะถูกข้าม รายการอื่นบันทึกได้ตามปกติ</p>` : ''}
+      ${dry.from && dry.from <= todayStr() ? `<p class="small">หลังบันทึก ระบบจะคำนวณเวลาเข้า-ออกย้อนหลังตั้งแต่ ${fD(dry.from)} ให้พนักงานที่เกี่ยวข้อง</p>` : ''}`,
+    foot: `<span class="grow"></span><button class="btn" data-c>ยกเลิก</button><button class="btn good" data-ok>${ic('check')} บันทึกตารางกะ</button>` });
+  $('[data-c]', m.el).onclick = () => m.close();
+  $('[data-ok]', m.el).onclick = async ev => {
+    ev.currentTarget.disabled = true; ev.currentTarget.textContent = 'กำลังบันทึก…';
+    try { const r = await rpc('shift_import', { p_fixed: p.fixed, p_daily: p.daily, p_dry: false }); m.close();
+      toast(`บันทึกตารางกะแล้ว · กะประจำ ${r.fixed} คน · รายวัน ${r.daily + r.off} วัน${r.reprocessed ? ` · คำนวณเวลาใหม่ ${r.reprocessed} คน` : ''}`, 'good'); after && after(); }
+    catch (e) { toast(errMsg(e), 'bad'); ev.currentTarget.disabled = false; ev.currentTarget.textContent = 'บันทึกตารางกะ'; }
+  };
+}
 async function scheduleGrid(host) {
   let start = (() => { const t = todayStr(); const d = new Date(t + 'T00:00:00Z'); const w = (d.getUTCDay() + 6) % 7; return addDays(t, -w); })();
   const list = scopeList().filter(x => ['ACTIVE', 'PROBATION'].includes(x.employee_status) && x.id !== (can.org() ? null : undefined));
   host.innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">${ic('cal')} ตารางกะรายสัปดาห์</h3><span class="grow"></span>
+    ${(can.hr() || can.super()) ? `<button class="btn" id="gtpl">${ic('download')} Template ตารางกะ</button><button class="btn pri" id="gimp">${ic('upload')} แนบไฟล์ตารางกะ</button>` : ''}
     <select class="inp" id="gbr" style="width:auto"><option value="">${can.org() ? 'เลือกสาขา/โครงการ' : 'ทีมของฉัน'}</option>${opts('branches', 'id', 'branch_name').map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
     <button class="btn icon" id="gp">${ic('back')}</button><b id="gw" class="small"></b><button class="btn icon" id="gn">${ic('chev')}</button></div><div id="gout"></div>
     <div class="tiny muted" style="margin-top:8px">คลิกช่องเพื่อกำหนดกะ/วันหยุดรายวัน (บันทึกในตารางกะ มีผลกับการคำนวณเวลา) · ตัวเอียง = ค่าจากกะประจำ/กะหมุนเวียน</div></div>`;
@@ -4672,6 +4759,8 @@ async function scheduleGrid(host) {
       else await q(sb.from('work_schedules').upsert({ employee_id: td.dataset.e, work_date: td.dataset.d, shift_id: v.s === 'OFF' ? null : v.s, is_day_off: v.s === 'OFF', schedule_source: 'MANUAL', note: v.n, approved_status: 'APPROVED' }, { onConflict: 'employee_id,work_date' }));
       rpc('att_process', { p_from: td.dataset.d, p_to: td.dataset.d, p_emp: td.dataset.e }).catch(() => { }); toast('บันทึกแล้ว', 'good'); draw();
     } }));
+  if ($('#gtpl')) $('#gtpl').onclick = () => guard(() => shiftTemplate($('#gbr').value, list));
+  if ($('#gimp')) $('#gimp').onclick = () => shiftImport(draw);
   $('#gp').onclick = () => { start = addDays(start, -7); draw(); }; $('#gn').onclick = () => { start = addDays(start, 7); draw(); }; $('#gbr').onchange = draw;
   draw();
 }
